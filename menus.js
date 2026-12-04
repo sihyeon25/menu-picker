@@ -3,6 +3,7 @@
 // form: 형태(밥·면·빵·고기·기타) / flavors: 맛(느끼한·달콤한·담백한·새콤한)
 // moods: 상태(해장·든든·가볍게·기운 나는·스트레스 풀기)
 // solo: 혼자 먹기 좋음 / group: 같이 먹기 좋음 / tags: 검색용 단어
+// brand: 브랜드 이름(프랜차이즈 메뉴만. 없으면 비움) / drink: true 면 음료라서 "아무거나 뽑기"에서는 뺀다
 // "매운 / 안 매운" 맛은 spicy 숫자에서 계산한다.
 const MENUS = [
   // 한식
@@ -135,6 +136,122 @@ const MENUS = [
   { name: "떡꼬치", emoji: "🍢", category: "분식", spicy: 1, form: "기타", flavors: ["달콤한"], moods: ["가볍게"], solo: true, group: true, tags: ["간식"] },
   { name: "비빔면", emoji: "🍜", category: "분식", spicy: 2, form: "면", flavors: ["새콤한", "달콤한"], moods: ["가볍게"], solo: true, group: false, tags: ["면", "새콤"] },
   { name: "호떡", emoji: "🥞", category: "분식", spicy: 0, form: "기타", flavors: ["달콤한"], moods: ["가볍게"], solo: true, group: true, tags: ["간식", "디저트"] },
+  // 일반 메뉴 추가
+  { name: "콩나물국밥", emoji: "🍲", category: "한식", spicy: 0, form: "밥", flavors: ["담백한"], moods: ["해장", "든든"], solo: true, group: true, tags: ["국물", "해장"] },
+  { name: "청국장", emoji: "🥘", category: "한식", spicy: 1, form: "밥", flavors: ["담백한"], moods: ["든든"], solo: true, group: true, tags: ["국물", "밥"] },
+  { name: "찜닭", emoji: "🍗", category: "한식", spicy: 1, form: "고기", flavors: ["달콤한"], moods: ["든든"], solo: false, group: true, tags: ["고기"] },
+  { name: "닭강정", emoji: "🍗", category: "한식", spicy: 1, form: "고기", flavors: ["달콤한"], moods: ["스트레스 풀기"], solo: true, group: true, tags: ["튀김", "간식"] },
+  { name: "오징어볶음", emoji: "🦑", category: "한식", spicy: 2, form: "기타", flavors: ["달콤한"], moods: ["스트레스 풀기", "든든"], solo: true, group: true, tags: ["해산물", "매콤"] },
+  { name: "장어구이", emoji: "🐟", category: "한식", spicy: 0, form: "고기", flavors: ["담백한"], moods: ["기운 나는"], solo: false, group: true, tags: ["보양", "해산물"] },
+  { name: "물회", emoji: "🍜", category: "한식", spicy: 1, form: "기타", flavors: ["새콤한"], moods: ["가볍게", "해장"], solo: true, group: true, tags: ["해산물", "시원"] },
+  { name: "생선구이", emoji: "🐟", category: "한식", spicy: 0, form: "기타", flavors: ["담백한"], moods: ["가볍게"], solo: true, group: true, tags: ["해산물", "밥"] },
+  { name: "고등어조림", emoji: "🐟", category: "한식", spicy: 1, form: "기타", flavors: ["담백한"], moods: ["든든"], solo: true, group: true, tags: ["해산물", "밥"] },
+  { name: "아구찜", emoji: "🦑", category: "한식", spicy: 2, form: "기타", flavors: ["담백한"], moods: ["스트레스 풀기"], solo: false, group: true, tags: ["해산물", "매콤"] },
+  { name: "해물탕", emoji: "🦞", category: "한식", spicy: 2, form: "기타", flavors: ["담백한"], moods: ["해장", "기운 나는"], solo: false, group: true, tags: ["해산물", "국물"] },
+  { name: "동태탕", emoji: "🍲", category: "한식", spicy: 1, form: "기타", flavors: ["담백한"], moods: ["해장"], solo: true, group: true, tags: ["국물", "해산물"] },
+  { name: "두부김치", emoji: "🥘", category: "한식", spicy: 1, form: "기타", flavors: ["담백한"], moods: ["스트레스 풀기"], solo: false, group: true, tags: ["안주"] },
+  { name: "떡국", emoji: "🍲", category: "한식", spicy: 0, form: "기타", flavors: ["담백한"], moods: ["가볍게", "든든"], solo: true, group: true, tags: ["국물"] },
+  { name: "미역국", emoji: "🍲", category: "한식", spicy: 0, form: "밥", flavors: ["담백한"], moods: ["가볍게"], solo: true, group: true, tags: ["국물"] },
+  { name: "육회비빔밥", emoji: "🍚", category: "한식", spicy: 0, form: "밥", flavors: ["담백한"], moods: ["가볍게"], solo: true, group: false, tags: ["밥", "육회"] },
+  { name: "오리주물럭", emoji: "🦆", category: "한식", spicy: 2, form: "고기", flavors: ["달콤한"], moods: ["기운 나는", "든든"], solo: false, group: true, tags: ["고기", "보양"] },
+  { name: "양념갈비", emoji: "🥩", category: "한식", spicy: 0, form: "고기", flavors: ["달콤한"], moods: ["든든"], solo: false, group: true, tags: ["고기"] },
+  { name: "선지해장국", emoji: "🍲", category: "한식", spicy: 1, form: "밥", flavors: ["담백한"], moods: ["해장"], solo: true, group: true, tags: ["국물", "해장"] },
+  { name: "뼈해장국", emoji: "🍲", category: "한식", spicy: 2, form: "밥", flavors: ["담백한"], moods: ["해장", "든든"], solo: true, group: true, tags: ["국물", "해장"] },
+  { name: "닭한마리", emoji: "🍲", category: "한식", spicy: 1, form: "고기", flavors: ["담백한"], moods: ["기운 나는"], solo: false, group: true, tags: ["국물", "보양"] },
+  { name: "김치전", emoji: "🥞", category: "한식", spicy: 1, form: "기타", flavors: ["느끼한"], moods: ["스트레스 풀기", "가볍게"], solo: true, group: true, tags: ["전"] },
+  { name: "간짜장", emoji: "🍜", category: "중식", spicy: 0, form: "면", flavors: ["달콤한", "느끼한"], moods: ["든든"], solo: true, group: true, tags: ["면"] },
+  { name: "울면", emoji: "🍜", category: "중식", spicy: 0, form: "면", flavors: ["담백한"], moods: ["든든", "해장"], solo: true, group: true, tags: ["면", "국물"] },
+  { name: "유린기", emoji: "🍗", category: "중식", spicy: 0, form: "고기", flavors: ["새콤한", "달콤한"], moods: ["든든"], solo: false, group: true, tags: ["튀김"] },
+  { name: "고추잡채", emoji: "🌶️", category: "중식", spicy: 1, form: "고기", flavors: ["느끼한"], moods: ["든든"], solo: false, group: true, tags: ["고기"] },
+  { name: "멘보샤", emoji: "🍤", category: "중식", spicy: 0, form: "기타", flavors: ["느끼한"], moods: ["가볍게"], solo: false, group: true, tags: ["튀김", "해산물"] },
+  { name: "팔보채", emoji: "🦐", category: "중식", spicy: 1, form: "기타", flavors: ["느끼한"], moods: ["든든"], solo: false, group: true, tags: ["해산물"] },
+  { name: "회덮밥", emoji: "🍱", category: "일식", spicy: 1, form: "밥", flavors: ["새콤한", "담백한"], moods: ["가볍게"], solo: true, group: false, tags: ["밥", "생선"] },
+  { name: "모둠회", emoji: "🍣", category: "일식", spicy: 0, form: "기타", flavors: ["담백한"], moods: ["가볍게", "스트레스 풀기"], solo: false, group: true, tags: ["생선"] },
+  { name: "가라아게", emoji: "🍗", category: "일식", spicy: 0, form: "고기", flavors: ["느끼한"], moods: ["스트레스 풀기"], solo: true, group: true, tags: ["튀김"] },
+  { name: "야키소바", emoji: "🍜", category: "일식", spicy: 0, form: "면", flavors: ["달콤한", "느끼한"], moods: ["든든"], solo: true, group: true, tags: ["면"] },
+  { name: "규카츠", emoji: "🥩", category: "일식", spicy: 0, form: "고기", flavors: ["느끼한"], moods: ["든든"], solo: true, group: true, tags: ["튀김", "고기"] },
+  { name: "오야코동", emoji: "🍳", category: "일식", spicy: 0, form: "밥", flavors: ["달콤한"], moods: ["든든"], solo: true, group: false, tags: ["밥"] },
+  { name: "야키토리", emoji: "🍢", category: "일식", spicy: 0, form: "고기", flavors: ["달콤한"], moods: ["스트레스 풀기"], solo: false, group: true, tags: ["꼬치", "안주"] },
+  { name: "스키야키", emoji: "🍲", category: "일식", spicy: 0, form: "고기", flavors: ["달콤한"], moods: ["기운 나는", "든든"], solo: false, group: true, tags: ["전골"] },
+  { name: "알리오올리오", emoji: "🍝", category: "양식", spicy: 1, form: "면", flavors: ["담백한"], moods: ["가볍게"], solo: true, group: false, tags: ["면", "파스타"] },
+  { name: "까르보나라", emoji: "🍝", category: "양식", spicy: 0, form: "면", flavors: ["느끼한"], moods: ["든든"], solo: true, group: true, tags: ["면", "파스타"] },
+  { name: "봉골레", emoji: "🍝", category: "양식", spicy: 0, form: "면", flavors: ["담백한"], moods: ["가볍게"], solo: true, group: true, tags: ["면", "파스타", "해산물"] },
+  { name: "에그베네딕트", emoji: "🍳", category: "양식", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["가볍게"], solo: true, group: false, tags: ["브런치"] },
+  { name: "시저샐러드", emoji: "🥗", category: "양식", spicy: 0, form: "기타", flavors: ["담백한", "새콤한"], moods: ["가볍게"], solo: true, group: false, tags: ["가벼움"] },
+  { name: "클럽샌드위치", emoji: "🥪", category: "양식", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["든든"], solo: true, group: false, tags: ["간단", "브런치"] },
+  { name: "수제버거", emoji: "🍔", category: "양식", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["든든"], solo: true, group: true, tags: ["고기"] },
+  { name: "치킨샐러드", emoji: "🥗", category: "양식", spicy: 0, form: "기타", flavors: ["담백한"], moods: ["가볍게"], solo: true, group: false, tags: ["가벼움"] },
+  { name: "바비큐플래터", emoji: "🍖", category: "양식", spicy: 0, form: "고기", flavors: ["달콤한", "느끼한"], moods: ["스트레스 풀기", "든든"], solo: false, group: true, tags: ["고기"] },
+  { name: "김말이", emoji: "🍢", category: "분식", spicy: 0, form: "기타", flavors: ["느끼한"], moods: ["가볍게"], solo: true, group: true, tags: ["튀김", "간식"] },
+  { name: "소떡소떡", emoji: "🍢", category: "분식", spicy: 1, form: "기타", flavors: ["달콤한"], moods: ["가볍게"], solo: true, group: true, tags: ["간식"] },
+  { name: "치즈김밥", emoji: "🍙", category: "분식", spicy: 0, form: "밥", flavors: ["느끼한"], moods: ["가볍게"], solo: true, group: false, tags: ["간단"] },
+  { name: "참치김밥", emoji: "🍙", category: "분식", spicy: 0, form: "밥", flavors: ["담백한"], moods: ["가볍게"], solo: true, group: false, tags: ["간단"] },
+  { name: "닭꼬치", emoji: "🍢", category: "분식", spicy: 1, form: "고기", flavors: ["달콤한"], moods: ["가볍게", "스트레스 풀기"], solo: true, group: true, tags: ["간식"] },
+  { name: "컵밥", emoji: "🍚", category: "분식", spicy: 1, form: "밥", flavors: ["담백한"], moods: ["가볍게"], solo: true, group: false, tags: ["간단"] },
+  { name: "반쎄오", emoji: "🥞", category: "아시안", spicy: 0, form: "기타", flavors: ["담백한", "새콤한"], moods: ["가볍게"], solo: true, group: true, tags: ["베트남"] },
+  { name: "짜조", emoji: "🥟", category: "아시안", spicy: 0, form: "기타", flavors: ["느끼한"], moods: ["가볍게"], solo: true, group: true, tags: ["튀김", "베트남"] },
+  { name: "락사", emoji: "🍜", category: "아시안", spicy: 2, form: "면", flavors: ["느끼한"], moods: ["해장", "든든"], solo: true, group: false, tags: ["면", "국물"] },
+  { name: "카오팟", emoji: "🍛", category: "아시안", spicy: 0, form: "밥", flavors: ["담백한"], moods: ["든든"], solo: true, group: false, tags: ["밥"] },
+  { name: "사테", emoji: "🍢", category: "아시안", spicy: 0, form: "고기", flavors: ["달콤한"], moods: ["가볍게"], solo: true, group: true, tags: ["꼬치"] },
+  { name: "비리야니", emoji: "🍛", category: "아시안", spicy: 1, form: "밥", flavors: ["느끼한"], moods: ["든든"], solo: true, group: true, tags: ["밥", "인도"] },
+  { name: "분보후에", emoji: "🍜", category: "아시안", spicy: 2, form: "면", flavors: ["담백한"], moods: ["해장", "든든"], solo: true, group: false, tags: ["면", "국물"] },
+
+  // 브랜드 메뉴 (brand: 브랜드 이름, drink: 음료라서 아무거나 뽑기에서는 뺀다)
+  { name: "빅맥", emoji: "🍔", category: "양식", brand: "맥도날드", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["든든"], solo: true, group: true, tags: ["버거", "패스트푸드"] },
+  { name: "쿼터파운더 치즈", emoji: "🍔", category: "양식", brand: "맥도날드", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["든든"], solo: true, group: true, tags: ["버거", "패스트푸드"] },
+  { name: "맥스파이시 상하이 버거", emoji: "🍔", category: "양식", brand: "맥도날드", spicy: 2, form: "빵", flavors: ["느끼한"], moods: ["든든", "스트레스 풀기"], solo: true, group: true, tags: ["버거", "매콤"] },
+  { name: "맥너겟", emoji: "🍗", category: "양식", brand: "맥도날드", spicy: 0, form: "고기", flavors: ["느끼한"], moods: ["가볍게"], solo: true, group: true, tags: ["튀김", "패스트푸드"] },
+  { name: "롯데리아 불고기버거", emoji: "🍔", category: "양식", brand: "롯데리아", spicy: 0, form: "빵", flavors: ["달콤한"], moods: ["든든"], solo: true, group: true, tags: ["버거", "패스트푸드"] },
+  { name: "롯데리아 새우버거", emoji: "🍔", category: "양식", brand: "롯데리아", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["든든"], solo: true, group: true, tags: ["버거", "해산물"] },
+  { name: "롯데리아 치킨버거", emoji: "🍔", category: "양식", brand: "롯데리아", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["든든"], solo: true, group: true, tags: ["버거"] },
+  { name: "롯데리아 오징어링", emoji: "🧅", category: "양식", brand: "롯데리아", spicy: 0, form: "기타", flavors: ["느끼한"], moods: ["가볍게"], solo: true, group: true, tags: ["튀김", "간식"] },
+  { name: "와퍼", emoji: "🍔", category: "양식", brand: "버거킹", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["든든"], solo: true, group: true, tags: ["버거", "패스트푸드"] },
+  { name: "치즈와퍼", emoji: "🍔", category: "양식", brand: "버거킹", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["든든"], solo: true, group: true, tags: ["버거", "치즈"] },
+  { name: "불고기와퍼", emoji: "🍔", category: "양식", brand: "버거킹", spicy: 0, form: "빵", flavors: ["달콤한"], moods: ["든든"], solo: true, group: true, tags: ["버거"] },
+  { name: "콰트로치즈와퍼", emoji: "🍔", category: "양식", brand: "버거킹", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["든든"], solo: true, group: true, tags: ["버거", "치즈"] },
+  { name: "너겟킹", emoji: "🍗", category: "양식", brand: "버거킹", spicy: 0, form: "고기", flavors: ["느끼한"], moods: ["가볍게"], solo: true, group: true, tags: ["튀김"] },
+  { name: "싸이버거", emoji: "🍔", category: "양식", brand: "맘스터치", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["든든"], solo: true, group: true, tags: ["버거", "치킨"] },
+  { name: "불싸이버거", emoji: "🍔", category: "양식", brand: "맘스터치", spicy: 2, form: "빵", flavors: ["느끼한"], moods: ["든든", "스트레스 풀기"], solo: true, group: true, tags: ["버거", "매콤"] },
+  { name: "싸이순살", emoji: "🍗", category: "양식", brand: "맘스터치", spicy: 0, form: "고기", flavors: ["느끼한"], moods: ["든든"], solo: true, group: true, tags: ["치킨", "튀김"] },
+  { name: "양념감자", emoji: "🍟", category: "양식", brand: "맘스터치", spicy: 1, form: "기타", flavors: ["달콤한"], moods: ["가볍게"], solo: true, group: true, tags: ["간식", "튀김"] },
+  { name: "허니콤보", emoji: "🍗", category: "양식", brand: "교촌치킨", spicy: 0, form: "고기", flavors: ["달콤한"], moods: ["든든", "스트레스 풀기"], solo: false, group: true, tags: ["치킨", "야식"] },
+  { name: "레드콤보", emoji: "🍗", category: "양식", brand: "교촌치킨", spicy: 2, form: "고기", flavors: ["달콤한"], moods: ["스트레스 풀기", "든든"], solo: false, group: true, tags: ["치킨", "매콤"] },
+  { name: "교촌 오리지날", emoji: "🍗", category: "양식", brand: "교촌치킨", spicy: 0, form: "고기", flavors: ["담백한"], moods: ["든든"], solo: false, group: true, tags: ["치킨"] },
+  { name: "황금올리브치킨", emoji: "🍗", category: "양식", brand: "BBQ", spicy: 0, form: "고기", flavors: ["느끼한"], moods: ["스트레스 풀기", "든든"], solo: false, group: true, tags: ["치킨", "야식"] },
+  { name: "핫황금올리브치킨", emoji: "🍗", category: "양식", brand: "BBQ", spicy: 2, form: "고기", flavors: ["느끼한"], moods: ["스트레스 풀기"], solo: false, group: true, tags: ["치킨", "매콤"] },
+  { name: "자메이카 통다리구이", emoji: "🍗", category: "양식", brand: "BBQ", spicy: 1, form: "고기", flavors: ["담백한"], moods: ["든든"], solo: false, group: true, tags: ["치킨", "구이"] },
+  { name: "고추바사삭", emoji: "🍗", category: "양식", brand: "굽네치킨", spicy: 2, form: "고기", flavors: ["느끼한"], moods: ["스트레스 풀기", "든든"], solo: false, group: true, tags: ["치킨", "매콤"] },
+  { name: "굽네 오리지널", emoji: "🍗", category: "양식", brand: "굽네치킨", spicy: 0, form: "고기", flavors: ["담백한"], moods: ["든든"], solo: false, group: true, tags: ["치킨", "구이"] },
+  { name: "볼케이노", emoji: "🍗", category: "양식", brand: "굽네치킨", spicy: 3, form: "고기", flavors: ["달콤한"], moods: ["스트레스 풀기"], solo: false, group: true, tags: ["치킨", "매콤"] },
+  { name: "갈비천왕", emoji: "🍕", category: "양식", brand: "굽네치킨", spicy: 0, form: "빵", flavors: ["달콤한"], moods: ["든든"], solo: false, group: true, tags: ["피자", "고기"] },
+  { name: "도미노 포테이토피자", emoji: "🍕", category: "양식", brand: "도미노피자", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["든든"], solo: false, group: true, tags: ["피자", "나눠먹기"] },
+  { name: "도미노 불고기피자", emoji: "🍕", category: "양식", brand: "도미노피자", spicy: 0, form: "빵", flavors: ["달콤한"], moods: ["든든"], solo: false, group: true, tags: ["피자", "나눠먹기"] },
+  { name: "도미노 슈퍼슈프림", emoji: "🍕", category: "양식", brand: "도미노피자", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["든든", "스트레스 풀기"], solo: false, group: true, tags: ["피자", "나눠먹기"] },
+  { name: "도미노 콤비네이션", emoji: "🍕", category: "양식", brand: "도미노피자", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["든든"], solo: false, group: true, tags: ["피자", "나눠먹기"] },
+  { name: "피자헛 슈퍼슈프림", emoji: "🍕", category: "양식", brand: "피자헛", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["든든"], solo: false, group: true, tags: ["피자", "나눠먹기"] },
+  { name: "피자헛 페퍼로니", emoji: "🍕", category: "양식", brand: "피자헛", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["스트레스 풀기"], solo: false, group: true, tags: ["피자", "나눠먹기"] },
+  { name: "피자헛 치즈크러스트", emoji: "🍕", category: "양식", brand: "피자헛", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["든든"], solo: false, group: true, tags: ["피자", "치즈"] },
+  { name: "김밥천국 참치김밥", emoji: "🍙", category: "분식", brand: "김밥천국", spicy: 0, form: "밥", flavors: ["담백한"], moods: ["가볍게"], solo: true, group: false, tags: ["김밥", "간단"] },
+  { name: "김밥천국 제육덮밥", emoji: "🍛", category: "분식", brand: "김밥천국", spicy: 2, form: "밥", flavors: ["달콤한"], moods: ["든든"], solo: true, group: false, tags: ["밥", "덮밥"] },
+  { name: "김밥천국 돈까스", emoji: "🍱", category: "분식", brand: "김밥천국", spicy: 0, form: "고기", flavors: ["느끼한"], moods: ["든든"], solo: true, group: true, tags: ["튀김"] },
+  { name: "김밥천국 라면", emoji: "🍜", category: "분식", brand: "김밥천국", spicy: 2, form: "면", flavors: ["담백한"], moods: ["해장"], solo: true, group: false, tags: ["면", "국물"] },
+  { name: "치킨마요", emoji: "🍚", category: "한식", brand: "한솥도시락", spicy: 0, form: "밥", flavors: ["느끼한", "달콤한"], moods: ["든든"], solo: true, group: false, tags: ["밥", "덮밥"] },
+  { name: "참치마요", emoji: "🍚", category: "한식", brand: "한솥도시락", spicy: 0, form: "밥", flavors: ["느끼한"], moods: ["든든"], solo: true, group: false, tags: ["밥", "덮밥"] },
+  { name: "한솥 제육덮밥", emoji: "🍛", category: "한식", brand: "한솥도시락", spicy: 2, form: "밥", flavors: ["달콤한"], moods: ["든든"], solo: true, group: false, tags: ["밥", "덮밥"] },
+  { name: "전복죽", emoji: "🥣", category: "한식", brand: "본죽", spicy: 0, form: "밥", flavors: ["담백한"], moods: ["기운 나는", "가볍게"], solo: true, group: true, tags: ["죽", "보양"] },
+  { name: "소고기야채죽", emoji: "🥣", category: "한식", brand: "본죽", spicy: 0, form: "밥", flavors: ["담백한"], moods: ["가볍게"], solo: true, group: true, tags: ["죽"] },
+  { name: "호박죽", emoji: "🥣", category: "한식", brand: "본죽", spicy: 0, form: "밥", flavors: ["달콤한"], moods: ["가볍게"], solo: true, group: true, tags: ["죽"] },
+  { name: "서브웨이 이탈리안 BMT", emoji: "🥪", category: "양식", brand: "서브웨이", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["든든"], solo: true, group: true, tags: ["샌드위치"] },
+  { name: "서브웨이 에그마요", emoji: "🥪", category: "양식", brand: "서브웨이", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["가볍게"], solo: true, group: true, tags: ["샌드위치"] },
+  { name: "서브웨이 스테이크&치즈", emoji: "🥪", category: "양식", brand: "서브웨이", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["든든"], solo: true, group: true, tags: ["샌드위치", "고기"] },
+  { name: "서브웨이 로티세리 바비큐 치킨", emoji: "🥪", category: "양식", brand: "서브웨이", spicy: 0, form: "빵", flavors: ["달콤한"], moods: ["든든"], solo: true, group: true, tags: ["샌드위치", "치킨"] },
+  { name: "스타벅스 아메리카노", emoji: "☕", category: "양식", brand: "스타벅스", drink: true, spicy: 0, form: "기타", flavors: ["담백한"], moods: ["가볍게"], solo: true, group: true, tags: ["커피", "음료"] },
+  { name: "스타벅스 카페라떼", emoji: "☕", category: "양식", brand: "스타벅스", drink: true, spicy: 0, form: "기타", flavors: ["담백한"], moods: ["가볍게"], solo: true, group: true, tags: ["커피", "음료"] },
+  { name: "스타벅스 카라멜 마키아토", emoji: "☕", category: "양식", brand: "스타벅스", drink: true, spicy: 0, form: "기타", flavors: ["달콤한"], moods: ["가볍게"], solo: true, group: true, tags: ["커피", "음료"] },
+  { name: "스타벅스 자몽 허니 블랙 티", emoji: "🍹", category: "양식", brand: "스타벅스", drink: true, spicy: 0, form: "기타", flavors: ["새콤한", "달콤한"], moods: ["가볍게"], solo: true, group: true, tags: ["차", "음료"] },
+  { name: "이삭 햄치즈 토스트", emoji: "🥪", category: "분식", brand: "이삭토스트", spicy: 0, form: "빵", flavors: ["달콤한", "느끼한"], moods: ["가볍게"], solo: true, group: true, tags: ["토스트", "간단"] },
+  { name: "이삭 베이컨 토스트", emoji: "🥪", category: "분식", brand: "이삭토스트", spicy: 0, form: "빵", flavors: ["달콤한", "느끼한"], moods: ["가볍게"], solo: true, group: true, tags: ["토스트", "간단"] },
+  { name: "이삭 불고기 토스트", emoji: "🥪", category: "분식", brand: "이삭토스트", spicy: 0, form: "빵", flavors: ["달콤한"], moods: ["가볍게"], solo: true, group: true, tags: ["토스트", "간단"] },
 ];
 
 const CATEGORIES = ["한식", "중식", "일식", "양식", "분식", "아시안"];
@@ -170,12 +287,24 @@ const CATEGORY_EMOJI = {
   아시안: "🍜",
 };
 
+// 프랜차이즈 브랜드 (메뉴의 brand 값과 같아야 한다)
+const BRANDS = [
+  "맥도날드", "롯데리아", "버거킹", "맘스터치", "교촌치킨", "BBQ", "굽네치킨", "도미노피자",
+  "피자헛", "김밥천국", "한솥도시락", "본죽", "서브웨이", "스타벅스", "이삭토스트",
+];
+
+// 아무거나 뽑기에 넣을 수 있는 메뉴 (음료는 빼고, 메뉴 탭에서 직접 고를 때만 나온다)
+function isPickable(menu) {
+  return !menu.drink;
+}
+
 // 찾아볼 때 고를 수 있는 구분 기준. 같은 기준 안에서는 "또는", 기준끼리는 "그리고"(교집합)로 묶는다.
 const FILTER_DIMS = [
   { key: "kind", label: "종류", options: CATEGORIES },
   { key: "form", label: "형태", options: ["밥", "면", "빵", "고기", "기타"] },
   { key: "flavor", label: "맛", options: ["매운", "안 매운", "느끼한", "달콤한", "담백한", "새콤한"] },
   { key: "mood", label: "상태", options: ["해장", "든든", "가볍게", "기운 나는", "스트레스 풀기"] },
+  { key: "brand", label: "브랜드", options: BRANDS },
 ];
 
 function menuHasOption(menu, key, option) {
@@ -183,6 +312,7 @@ function menuHasOption(menu, key, option) {
     case "kind": return menu.category === option;
     case "form": return menu.form === option;
     case "mood": return menu.moods.includes(option);
+    case "brand": return menu.brand === option;
     case "flavor":
       if (option === "매운") return menu.spicy >= 2;
       if (option === "안 매운") return menu.spicy <= 1;
@@ -191,7 +321,7 @@ function menuHasOption(menu, key, option) {
   }
 }
 
-// selected: { kind: Set, form: Set, flavor: Set, mood: Set }
+// selected: { kind: Set, form: Set, flavor: Set, mood: Set, brand: Set }
 function menuMatchesFilters(menu, selected) {
   return FILTER_DIMS.every((d) => {
     const set = selected[d.key];

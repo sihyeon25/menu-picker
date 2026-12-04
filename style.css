@@ -955,3 +955,6 @@ input:focus { border-color: var(--accent); }
 /* 같은 탭에서 시작 화면을 이미 봤다면: 시작 화면을 없애고, 시작 화면이 끝나길 기다리던 하단 탭도 바로 보인다 */
 .no-splash .splash { display: none; }
 .no-splash .dock { animation: none; }
+
+/* 브랜드 이름 표시 */
+.tag-brand { background: var(--ink); color: var(--ink-text); }

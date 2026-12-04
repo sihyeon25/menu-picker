@@ -518,7 +518,7 @@ function addItem(name, emoji) {
 
 function addRandom() {
   const have = new Set(items().map((it) => it.name));
-  const pool = MENUS.filter((m) => !have.has(m.name));
+  const pool = MENUS.filter((m) => !have.has(m.name) && !m.drink);
   if (!pool.length) return;
   const m = pool[Math.floor(Math.random() * pool.length)];
   addItem(m.name, m.emoji);

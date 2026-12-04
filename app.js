@@ -297,6 +297,7 @@
       box.appendChild(el("span", "tag", "👥 같이 정한 메뉴"));
       return;
     }
+    if (menu.brand) box.appendChild(el("span", "tag tag-brand", menu.brand));
     box.appendChild(el("span", "tag", menu.category));
     box.appendChild(spiceTag(menu.spicy));
     box.appendChild(el("span", "tag", menu.solo && menu.group ? "🙂👥 혼자도 같이도" : menu.solo ? "🙂 혼자 먹기 좋아요" : "👥 같이 먹기 좋아요"));
@@ -464,18 +465,18 @@
   }
 
   function drawRandom() {
-    drawFrom(MENUS);
+    drawFrom(MENUS.filter(isPickable));
   }
 
   function drawFiltered() {
-    drawFrom(MENUS.filter(matches));
+    drawFrom(MENUS.filter((m) => isPickable(m) && matches(m)));
   }
 
   // ---------- 메뉴 둘러보기 ----------
   const browse = {
     dim: "kind",   // 지금 보고 있는 구분 기준
     q: "",
-    sel: { kind: new Set(), form: new Set(), flavor: new Set(), mood: new Set() },
+    sel: { kind: new Set(), form: new Set(), flavor: new Set(), mood: new Set(), brand: new Set() },
   };
 
   function browseItems() {
@@ -483,7 +484,7 @@
     return MENUS.filter((m) => {
       if (!menuMatchesFilters(m, browse.sel)) return false;
       if (!q) return true;
-      const words = [m.name, m.category, m.form].concat(m.tags, m.flavors, m.moods);
+      const words = [m.name, m.category, m.form, m.brand || ""].concat(m.tags, m.flavors, m.moods);
       return words.some((w) => w.includes(q));
     });
   }
@@ -598,7 +599,7 @@
         visual.appendChild(img);
       }
       if (m.spicy > 0) visual.appendChild(spiceBadge(m.spicy));
-      card.append(visual, el("span", "mc-name", m.name), el("span", "mc-meta", m.category + " · " + SPICE_LABELS[m.spicy]));
+      card.append(visual, el("span", "mc-name", m.name), el("span", "mc-meta", (m.brand || m.category) + " · " + SPICE_LABELS[m.spicy]));
       card.addEventListener("click", () => {
         state.browseY = window.scrollY;
         showResult(m, { spin: false, from: "browse" });
@@ -645,6 +646,7 @@
     e.preventDefault();
     const menu = state.current;
     if (!menu) return;
+    const query = menu.brand || menu.name;   // 브랜드 메뉴는 "강남역 맥도날드"처럼 브랜드로 찾는다
     const area = $("area-input").value.trim();
     if (!area) {
       toast("동네 이름을 입력해 주세요");
@@ -656,14 +658,14 @@
     list.innerHTML = "";
 
     if (!Places.enabled()) {
-      list.appendChild(el("p", "place-hint", "지도 앱에서 \"" + area + " " + menu.name + "\" 검색 결과를 볼 수 있어요."));
-      showLinks(area, menu.name);
+      list.appendChild(el("p", "place-hint", "지도 앱에서 \"" + area + " " + query + "\" 검색 결과를 볼 수 있어요."));
+      showLinks(area, query);
       return;
     }
 
     list.appendChild(el("p", "place-hint", "찾는 중이에요..."));
     try {
-      const items = await Places.search(area, menu.name);
+      const items = await Places.search(area, query);
       if (state.current !== menu) return;
       list.innerHTML = "";
       if (items.length === 0) {
@@ -671,12 +673,12 @@
       } else {
         renderPlaces(items);
       }
-      showLinks(area, menu.name);
+      showLinks(area, query);
     } catch (err) {
       if (state.current !== menu) return;
       list.innerHTML = "";
       list.appendChild(el("p", "place-hint", "식당 목록을 불러오지 못했어요. 지도 앱에서 대신 찾아볼 수 있어요."));
-      showLinks(area, menu.name);
+      showLinks(area, query);
     }
   }
 
