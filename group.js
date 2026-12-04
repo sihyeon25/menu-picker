@@ -2,7 +2,8 @@
 // 서버(store.js)를 못 불러와도 앱의 다른 화면은 그대로 쓸 수 있게 따로 불러온다.
 const POLL = "menu";   // 5단계에서 식당 투표("place")를 붙일 때 같은 화면 흐름을 다시 쓴다
 const SPIN_MS = 4600;
-const WHEEL_COLORS = ["#F9A27A", "#D5B6F5", "#9EC3F5", "#F6A9D9", "#A8E89A", "#FFE45E"];
+// 룰렛 칸 색: 따뜻한 색과 차가운 색이 번갈아 나와서 이웃한 칸이 확실히 다르게 보인다
+const SLICE_COLORS = ["#F9A27A", "#9EC3F5", "#FFE45E", "#D5B6F5", "#A8E89A", "#F6A9D9", "#F2776B"];
 const NICK_A = ["배고픈", "출출한", "신난", "졸린", "용감한", "느긋한", "씩씩한", "궁금한"];
 const NICK_B = ["판다", "고양이", "강아지", "토끼", "펭귄", "다람쥐", "곰", "여우"];
 const REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -79,13 +80,12 @@ function menuEmoji(name) {
   return m ? m.emoji : "🍽️";
 }
 
-function menuTone(name, i, n) {
-  const m = MENUS.find((x) => x.name === name);
-  if (m && CATEGORY_TONE[m.category]) return CATEGORY_TONE[m.category];
-  let c = WHEEL_COLORS[i % WHEEL_COLORS.length];
-  // 마지막 칸과 첫 칸이 같은 색이 되지 않게 한다
-  if (n > 1 && i === n - 1 && i % WHEEL_COLORS.length === 0) c = WHEEL_COLORS[2];
-  return c;
+// i번째 후보의 색. 이웃한 칸은 항상 다르고, 마지막 칸도 첫 칸과 달라서 구별이 잘 된다.
+// 룰렛 칸, 후보 목록, 투표 순위, 결과 카드가 같은 함수를 써서 같은 후보는 같은 색으로 보인다.
+function sliceColor(i, n) {
+  let k = i % SLICE_COLORS.length;
+  if (n > 1 && i === n - 1 && k === 0) k = 3;
+  return SLICE_COLORS[k];
 }
 
 // ---------- 방 들어가기 / 나가기 ----------
@@ -345,9 +345,9 @@ function renderItems(list) {
   $("g-count").textContent = list.length ? list.length + "개" : "";
   $("g-items-empty").hidden = list.length > 0;
   const locked = !!poll().result;
-  list.forEach((it) => {
+  list.forEach((it, i) => {
     const row = el("div", "g-item");
-    row.style.setProperty("--tone", menuTone(it.name, 0, 1));
+    row.style.setProperty("--tone", sliceColor(i, list.length));
     row.append(el("span", "g-item-emoji", it.emoji || "🍽️"));
     const text = el("span", "g-item-text");
     text.append(el("strong", "", it.name), el("small", "", nameOf(it.by)));
@@ -378,7 +378,7 @@ function renderRanking(list, locked) {
     b.disabled = locked;
     b.setAttribute("aria-pressed", String(mine));
     b.style.setProperty("--w", (r.count / max) * 100 + "%");
-    b.style.setProperty("--tone", menuTone(r.name, 0, 1));
+    b.style.setProperty("--tone", sliceColor(Math.max(0, list.findIndex((x) => x.id === r.id)), list.length));
     const head = el("span", "g-rank-head");
     head.append(el("span", "g-rank-name", (r.emoji || "🍽️") + " " + r.name), el("span", "g-rank-count", (mine ? "👍 " : "") + r.count + "표"));
     b.append(el("span", "g-rank-bar"), head);
@@ -422,7 +422,7 @@ function drawWheel(list) {
   const R = 96;
   const step = 360 / n;
   list.forEach((it, i) => {
-    const color = menuTone(it.name, i, n);
+    const color = sliceColor(i, n);
     if (n === 1) {
       wheel.appendChild(svg("circle", { cx: 0, cy: 0, r: R, fill: color }));
     } else {
@@ -489,7 +489,7 @@ function showResult(result) {
     : result.items.length > 1 ? "동점이라 룰렛으로 정했어요 (" + who + " 님이 마감)"
     : "투표 1등이에요 (" + who + " 님이 마감)";
   const box = $("g-result");
-  box.style.setProperty("--tone", menuTone(it.name, 0, 1));
+  box.style.setProperty("--tone", sliceColor(result.pick, result.items.length));
   box.hidden = false;
   if (!REDUCE) {
     box.animate(
