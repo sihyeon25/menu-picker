@@ -1,0 +1,72 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".read": true,
+        ".write": "newData.exists() && $code.matches(/^[0-9]{4}$/)",
+
+        "v": { ".validate": "newData.isNumber()" },
+        "createdAt": { ".validate": "newData.isNumber() && newData.val() > now - 21600000 && newData.val() < now + 21600000" },
+        "host": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "stage": { ".validate": "newData.isString() && newData.val().length <= 10" },
+
+        "members": {
+          ".validate": "newData.numChildren() <= 12",
+          "$uid": {
+            ".validate": "newData.hasChild('name')",
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20" },
+            "online": { ".validate": "newData.isBoolean()" },
+            "joinedAt": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "polls": {
+          "$poll": {
+            "mode": { ".validate": "newData.val() == 'roulette' || newData.val() == 'vote'" },
+            "items": {
+              ".validate": "newData.numChildren() <= 30",
+              "$id": {
+                ".validate": "newData.hasChildren(['name', 'by'])",
+                "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20" },
+                "emoji": { ".validate": "newData.isString() && newData.val().length <= 16" },
+                "by": { ".validate": "newData.isString() && newData.val().length <= 20" },
+                "at": { ".validate": "newData.isNumber()" },
+                "$other": { ".validate": false }
+              }
+            },
+            "votes": {
+              "$uid": {
+                "$id": { ".validate": "newData.val() == true" }
+              }
+            },
+            "result": {
+              ".validate": "newData.hasChildren(['how', 'items', 'pick'])",
+              "how": { ".validate": "newData.val() == 'roulette' || newData.val() == 'vote'" },
+              "items": {
+                ".validate": "newData.numChildren() <= 30",
+                "$i": {
+                  "id": { ".validate": "newData.isString()" },
+                  "name": { ".validate": "newData.isString() && newData.val().length <= 20" },
+                  "emoji": { ".validate": "newData.isString() && newData.val().length <= 16" },
+                  "$other": { ".validate": false }
+                }
+              },
+              "pick": { ".validate": "newData.isNumber()" },
+              "turn": { ".validate": "newData.isNumber()" },
+              "spin": { ".validate": "newData.isString()" },
+              "by": { ".validate": "newData.isString()" },
+              "at": { ".validate": "newData.isNumber()" },
+              "$other": { ".validate": false }
+            },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
