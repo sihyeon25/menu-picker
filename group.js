@@ -89,11 +89,27 @@ function menuTone(name, i, n) {
 }
 
 // ---------- 방 들어가기 / 나가기 ----------
+// 이전 방의 흔적(룰렛 그림, 돌아간 각도, 결과, 목록)을 지운다.
+// wheelKey 를 null 로 두는 것이 중요하다: 빈 방의 키("")와 같으면 그림을 다시 그리지 않고 이전 룰렛이 남는다.
+function resetRoomView() {
+  clearTimeout(g.settleTimer);
+  g.spinning = false;
+  g.lastSpin = null;
+  g.wheelKey = null;
+  g.wheelRot = 0;
+  const wheel = $("g-wheel");
+  wheel.innerHTML = "";
+  wheel.style.transition = "none";
+  wheel.style.transform = "";
+  ["g-members", "g-items", "g-ranking"].forEach((id) => { $(id).innerHTML = ""; });
+  $("g-result").hidden = true;
+  $("g-tie").hidden = true;
+}
+
 async function enter(code) {
   g.code = code;
   g.room = null;
-  g.lastSpin = null;
-  g.wheelKey = "";
+  resetRoomView();
   save("room", code);
   $("g-room-code").textContent = code;
   if (g.unwatch) g.unwatch();
@@ -117,8 +133,7 @@ function exit() {
   g.unwatch = null;
   g.code = null;
   g.room = null;
-  clearTimeout(g.settleTimer);
-  g.spinning = false;
+  resetRoomView();
   save("room", null);
   invitedMode(null);
   show("lobby");
