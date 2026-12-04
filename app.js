@@ -76,10 +76,14 @@
 
   function runSplash() {
     const splash = $("splash");
-    if (REDUCE) {
+    // 같은 탭에서 이미 봤다면 건너뛴다 (index.html 머리의 스크립트가 no-splash 표시를 달아 둔다)
+    const seen = document.documentElement.classList.contains("no-splash");
+    if (REDUCE || seen) {
       splash.remove();
+      if (seen) playEnter($("view-home"));
       return;
     }
+    try { sessionStorage.setItem("splash", "1"); } catch (e) { /* 저장이 막혀 있으면 매번 보인다 */ }
     let done = false;
     function leave() {
       if (done) return;

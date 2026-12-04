@@ -951,3 +951,7 @@ input:focus { border-color: var(--accent); }
 .g-r-by { margin: 6px 0 18px; font-size: 14px; font-weight: 700; opacity: 0.75; }
 :root .g-result .pill-ink { background: #2B2118; border-color: #2B2118; color: #FFFFFF; box-shadow: none; }
 :root .g-result .pill-soft { background: rgba(255, 255, 255, 0.7); border-color: transparent; color: #2B2118; }
+
+/* 같은 탭에서 시작 화면을 이미 봤다면: 시작 화면을 없애고, 시작 화면이 끝나길 기다리던 하단 탭도 바로 보인다 */
+.no-splash .splash { display: none; }
+.no-splash .dock { animation: none; }

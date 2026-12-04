@@ -605,6 +605,9 @@ async function start() {
     const rest = params.toString();
     history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
     if (window.App) window.App.go("group");
+  } else if (window.App && (load("room") || "").length === 4) {
+    // 있던 방이 저장되어 있으면 홈을 거치지 않고 바로 같이 탭으로 간다 (서버를 불러오는 동안 안내가 보인다)
+    window.App.go("group");
   }
 
   try {

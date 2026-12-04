@@ -12,10 +12,14 @@
       if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       document.documentElement.dataset.theme = t;
     } catch (e) {}
+    // 같은 탭에서 새로고침하면 시작 화면을 다시 보여 주지 않는다
+    try {
+      if (sessionStorage.getItem("splash")) document.documentElement.classList.add("no-splash");
+    } catch (e) {}
   </script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
   <!-- 앱을 열 때 나오는 화면 -->
@@ -329,13 +333,13 @@
   <div id="confetti" class="confetti" aria-hidden="true"></div>
   <div id="toast" class="toast" role="status" hidden></div>
 
-  <script src="config.js?v=15"></script>
-  <script src="menus.js?v=15"></script>
-  <script src="photos.js?v=15"></script>
-  <script src="photos-local.js?v=15"></script>
-  <script src="places.js?v=15"></script>
-  <script src="card.js?v=15"></script>
-  <script src="app.js?v=15"></script>
-  <script type="module" src="group.js?v=15"></script>
+  <script src="config.js?v=16"></script>
+  <script src="menus.js?v=16"></script>
+  <script src="photos.js?v=16"></script>
+  <script src="photos-local.js?v=16"></script>
+  <script src="places.js?v=16"></script>
+  <script src="card.js?v=16"></script>
+  <script src="app.js?v=16"></script>
+  <script type="module" src="group.js?v=16"></script>
 </body>
 </html>
