@@ -958,3 +958,23 @@ input:focus { border-color: var(--accent); }
 
 /* 브랜드 이름 표시 */
 .tag-brand { background: var(--ink); color: var(--ink-text); }
+
+/* ---------- 같이 정하기: 메뉴에서 고르기 ---------- */
+.g-pick-open { width: 100%; margin-bottom: 10px; }
+.pick-panel { min-height: 88dvh; padding-bottom: 96px; position: relative; }
+.pick-head { display: flex; align-items: center; justify-content: space-between; }
+.pick-x { width: auto; margin: 0; font-size: 20px; }
+.pick-panel #pick-search { width: 100%; margin: 6px 0 10px; }
+.pick-card { position: relative; }
+.pick-card .pick-check {
+  position: absolute; right: 8px; top: 8px; width: 28px; height: 28px; border-radius: 50%;
+  display: none; align-items: center; justify-content: center;
+  background: var(--ink, #2B2118); color: #fff; font-weight: 800; font-size: 15px;
+}
+.pick-card[aria-pressed="true"] { outline: 3px solid var(--dk-accent, #7B5CE0); outline-offset: -3px; }
+.pick-card[aria-pressed="true"] .pick-check { display: flex; }
+.pick-foot {
+  position: sticky; bottom: 0; margin: 16px -20px 0; padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  background: var(--bg); text-align: center;
+}
+.pick-foot .pill { width: 100%; }

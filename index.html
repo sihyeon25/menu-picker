@@ -19,7 +19,7 @@
   </script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
   <!-- 앱을 열 때 나오는 화면 -->
@@ -242,8 +242,9 @@
 
         <section class="panel">
           <h2 class="panel-title">후보 메뉴 <small id="g-count" class="g-count"></small></h2>
+          <button id="g-pick-open" class="pill pill-ink g-pick-open" type="button">🍽️ 메뉴에서 고르기</button>
           <form id="g-add-form" class="inline-form">
-            <input id="g-add" type="text" list="menu-names" maxlength="20" placeholder="먹고 싶은 메뉴" autocomplete="off" aria-label="후보 메뉴 이름">
+            <input id="g-add" type="text" list="menu-names" maxlength="20" placeholder="목록에 없으면 직접 쓰기" autocomplete="off" aria-label="후보 메뉴 이름">
             <button class="pill pill-ink" type="submit">넣기</button>
           </form>
           <button id="g-add-random" class="g-random" type="button">🎲 아무거나 하나 넣기</button>
@@ -304,6 +305,22 @@
   </div>
 
   <!-- 카드 공유 -->
+  <div id="pick-sheet" class="sheet-back pick-back" hidden>
+    <div class="sheet-panel pick-panel" role="dialog" aria-modal="true" aria-label="후보 메뉴 고르기">
+      <div class="pick-head">
+        <h2 class="panel-title">후보 메뉴 고르기</h2>
+        <button id="pick-close" class="text-btn pick-x" type="button" aria-label="닫기">✕</button>
+      </div>
+      <input id="pick-search" type="search" placeholder="메뉴나 태그 검색 (예: 국물, 면)" aria-label="메뉴 검색" autocomplete="off">
+      <div id="pick-dims" class="dim-tabs" role="group" aria-label="구분 기준"></div>
+      <div id="pick-cats" class="cat-row" role="group" aria-label="세부 구분"></div>
+      <p id="pick-count" class="browse-count" aria-live="polite"></p>
+      <div id="pick-grid" class="menu-grid"></div>
+      <p id="pick-empty" class="empty" hidden>맞는 메뉴가 없어요.</p>
+      <div class="pick-foot"><button id="pick-done" class="pill pill-ink" type="button">완료</button></div>
+    </div>
+  </div>
+
   <div id="share-sheet" class="sheet-back" hidden>
     <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="카드 공유">
       <img id="share-img" class="share-img" alt="오늘의 메뉴 카드">
@@ -333,13 +350,13 @@
   <div id="confetti" class="confetti" aria-hidden="true"></div>
   <div id="toast" class="toast" role="status" hidden></div>
 
-  <script src="config.js?v=17"></script>
-  <script src="menus.js?v=17"></script>
-  <script src="photos.js?v=17"></script>
-  <script src="photos-local.js?v=17"></script>
-  <script src="places.js?v=17"></script>
-  <script src="card.js?v=17"></script>
-  <script src="app.js?v=17"></script>
-  <script type="module" src="group.js?v=17"></script>
+  <script src="config.js?v=18"></script>
+  <script src="menus.js?v=18"></script>
+  <script src="photos.js?v=18"></script>
+  <script src="photos-local.js?v=18"></script>
+  <script src="places.js?v=18"></script>
+  <script src="card.js?v=18"></script>
+  <script src="app.js?v=18"></script>
+  <script type="module" src="group.js?v=18"></script>
 </body>
 </html>

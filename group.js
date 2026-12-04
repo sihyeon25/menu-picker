@@ -129,6 +129,7 @@ async function enter(code) {
 }
 
 function exit() {
+  closePick();
   if (g.unwatch) g.unwatch();
   g.unwatch = null;
   g.code = null;
@@ -290,6 +291,7 @@ function render(first) {
 
   renderMembers();
   renderItems(list);
+  pickMarks();
 
   document.querySelectorAll("#g-modes .dim-tab").forEach((b) => {
     b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
@@ -500,6 +502,146 @@ function showResult(result) {
   box.scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "center" });
 }
 
+// ---------- 메뉴에서 고르기 (앱의 메뉴 목록을 그대로 쓴다) ----------
+const pick = {
+  dim: "kind",
+  q: "",
+  sel: { kind: new Set(), form: new Set(), flavor: new Set(), mood: new Set(), brand: new Set() },
+  built: false,
+};
+
+function pickItems() {
+  return MENUS.filter((m) => {
+    if (!menuMatchesFilters(m, pick.sel)) return false;
+    if (!pick.q) return true;
+    const words = [m.name, m.category, m.form, m.brand || ""].concat(m.tags, m.flavors, m.moods);
+    return words.some((w) => w.includes(pick.q));
+  });
+}
+
+function pickDims() {
+  const box = $("pick-dims");
+  box.innerHTML = "";
+  FILTER_DIMS.forEach((d) => {
+    const b = el("button", "dim-tab", d.label);
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(pick.dim === d.key));
+    const n = pick.sel[d.key].size;
+    if (n > 0) b.appendChild(el("span", "dim-badge", String(n)));
+    b.addEventListener("click", () => {
+      pick.dim = d.key;
+      pickDims();
+      pickOptions();
+    });
+    box.appendChild(b);
+  });
+}
+
+function pickOptions() {
+  const row = $("pick-cats");
+  row.innerHTML = "";
+  const dim = FILTER_DIMS.find((d) => d.key === pick.dim);
+  const set = pick.sel[dim.key];
+  dim.options.forEach((opt) => {
+    const b = el("button", "cat-chip", opt);
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(set.has(opt)));
+    if (dim.key === "kind") b.style.setProperty("--tone", CATEGORY_TONE[opt]);
+    if (dim.key === "flavor") b.style.setProperty("--tone", FLAVOR_TONE[opt]);
+    b.addEventListener("click", () => {
+      if (set.has(opt)) set.delete(opt);
+      else set.add(opt);
+      b.setAttribute("aria-pressed", String(set.has(opt)));
+      pickDims();
+      pickGrid();
+    });
+    row.appendChild(b);
+  });
+}
+
+function pickGrid() {
+  const grid = $("pick-grid");
+  grid.innerHTML = "";
+  const list = pickItems();
+  $("pick-empty").hidden = list.length > 0;
+  list.forEach((m) => {
+    const card = el("button", "menu-card pick-card");
+    card.type = "button";
+    card.dataset.name = m.name;
+    card.style.setProperty("--tone", CATEGORY_TONE[m.category]);
+    const visual = el("span", "mc-visual");
+    visual.appendChild(el("span", "mc-emoji", m.emoji));
+    if (m.photo) {
+      const img = el("img", "mc-photo");
+      img.alt = m.name;
+      img.loading = "lazy";
+      img.src = m.photo;
+      img.onerror = () => img.remove();
+      visual.appendChild(img);
+    }
+    visual.appendChild(el("span", "pick-check", "✓"));
+    card.append(visual, el("span", "mc-name", m.name), el("span", "mc-meta", m.brand || m.category));
+    card.addEventListener("click", () => togglePick(m));
+    grid.appendChild(card);
+  });
+  pickMarks();
+}
+
+// 방에 들어 있는 후보를 카드에 표시한다 (다른 사람이 넣은 것도 바로 반영)
+function pickMarks() {
+  if ($("pick-sheet").hidden) return;
+  const have = new Set(items().map((it) => it.name));
+  document.querySelectorAll("#pick-grid .pick-card").forEach((c) => {
+    c.setAttribute("aria-pressed", String(have.has(c.dataset.name)));
+  });
+  $("pick-count").textContent = "후보 " + have.size + "개 · 메뉴를 눌러 넣고 빼요";
+}
+
+async function togglePick(m) {
+  if (!g.code) return;
+  if (poll().result) {
+    toast("다시 정하기를 누르면 후보를 바꿀 수 있어요");
+    return;
+  }
+  const mine = items().find((it) => it.name === m.name);
+  try {
+    if (mine) {
+      if (mine.by !== Store.me && g.room.host !== Store.me) {
+        toast(nameOf(mine.by) + "님이 넣은 메뉴예요");
+        return;
+      }
+      await Store.removeItem(g.code, POLL, mine.id, poll().votes);
+    } else {
+      const res = await Store.addItem(g.code, POLL, { name: m.name, emoji: m.emoji });
+      if (res === "full") toast("후보는 30개까지 넣을 수 있어요");
+    }
+  } catch (e) {
+    console.error(e);
+    toast("연결이 불안정해요. 잠시 뒤 다시 해 주세요");
+  }
+}
+
+function openPick() {
+  if (poll().result) {
+    toast("다시 정하기를 누르면 후보를 더 넣을 수 있어요");
+    return;
+  }
+  if (!pick.built) {
+    pick.built = true;
+    pickDims();
+    pickOptions();
+    pickGrid();
+  }
+  $("pick-sheet").hidden = false;
+  document.body.style.overflow = "hidden";
+  pickMarks();
+}
+
+function closePick() {
+  $("pick-sheet").hidden = true;
+  document.body.style.overflow = "";
+}
+
 // ---------- 버튼 ----------
 function addItem(name, emoji) {
   name = name.trim().slice(0, 20);
@@ -575,6 +717,14 @@ function bind() {
     addItem($("g-add").value);
   });
   $("g-add-random").addEventListener("click", addRandom);
+  $("g-pick-open").addEventListener("click", openPick);
+  $("pick-close").addEventListener("click", closePick);
+  $("pick-done").addEventListener("click", closePick);
+  $("pick-sheet").addEventListener("click", (e) => { if (e.target === e.currentTarget) closePick(); });
+  $("pick-search").addEventListener("input", (e) => {
+    pick.q = e.target.value.trim();
+    pickGrid();
+  });
   $("g-modes").addEventListener("click", (e) => {
     const b = e.target.closest(".dim-tab");
     if (b) setMode(b.dataset.mode);
