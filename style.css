@@ -1051,3 +1051,8 @@ input:focus { border-color: var(--accent); }
   background: var(--tone, var(--accent));
 }
 .menu-group small { color: var(--muted); font-size: 13px; font-weight: 700; }
+
+/* 마우스를 쓰는 컴퓨터에서는 옆으로 밀 수 없으니 칩을 줄바꿈해서 전부 보여 준다 */
+@media (hover: hover) and (pointer: fine) {
+  .cat-row { flex-wrap: wrap; overflow: visible; margin: 0; padding: 2px 0; }
+}
