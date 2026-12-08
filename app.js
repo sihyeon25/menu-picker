@@ -293,7 +293,7 @@
     }
     if (menu.brand) box.appendChild(el("span", "tag tag-brand", menu.brand));
     box.appendChild(el("span", "tag", menu.category));
-    box.appendChild(spiceTag(menu.spicy));
+    if (menu.spicy > 0) box.appendChild(spiceTag(menu.spicy));   // 안 매운 메뉴는 표시하지 않는다
     box.appendChild(el("span", "tag", menu.solo && menu.group ? "🙂👥 혼자도 같이도" : menu.solo ? "🙂 혼자 먹기 좋아요" : "👥 같이 먹기 좋아요"));
   }
 
@@ -610,7 +610,7 @@
       visual.appendChild(img);
     }
     if (m.spicy > 0) visual.appendChild(spiceBadge(m.spicy));
-    card.append(visual, el("span", "mc-name", m.name), el("span", "mc-meta", (m.brand || m.category) + " · " + SPICE_LABELS[m.spicy]));
+    card.append(visual, el("span", "mc-name", m.name), el("span", "mc-meta", (m.brand || m.category) + (m.spicy > 0 ? " · " + SPICE_LABELS[m.spicy] : "")));
     card.addEventListener("click", () => {
       state.browseY = window.scrollY;
       showResult(m, { spin: false, from: "browse" });

@@ -124,7 +124,7 @@
           const row = el("div", "g-item");
           row.append(el("span", "g-item-emoji", s.emoji));
           const t = el("span", "g-item-text");
-          t.append(el("strong", "", s.name), el("small", "", s.category + " · " + SPICE_LABELS[s.spicy]));
+          t.append(el("strong", "", s.name), el("small", "", s.category + (s.spicy > 0 ? " · " + SPICE_LABELS[s.spicy] : "")));
           const del = el("button", "g-item-del", "✕");
           del.type = "button";
           del.setAttribute("aria-label", s.name + " 지우기");
@@ -181,7 +181,7 @@
         if (Date.now() - last < 20000) { toast("잠시 뒤에 다시 보내 주세요"); return; }
         send.disabled = true;
         try {
-          const { Store } = await import("./store.js?v=34");
+          const { Store } = await import("./store.js?v=35");
           await Store.suggest(v);
           try { localStorage.setItem(LAST, String(Date.now())); } catch (e) { /* 무시 */ }
           toast("보냈어요. 고마워요!");
