@@ -181,7 +181,7 @@
         if (Date.now() - last < 20000) { toast("잠시 뒤에 다시 보내 주세요"); return; }
         send.disabled = true;
         try {
-          const { Store } = await import("./store.js?v=31");
+          const { Store } = await import("./store.js?v=32");
           await Store.suggest(v);
           try { localStorage.setItem(LAST, String(Date.now())); } catch (e) { /* 무시 */ }
           toast("보냈어요. 고마워요!");

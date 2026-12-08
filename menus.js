@@ -255,11 +255,6 @@ const MENUS = [
   { name: "피자헛 골든 베이컨 포테이토", emoji: "🍕", category: "양식", brand: "피자헛", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["든든"], solo: false, group: true, tags: ["피자", "베이컨"] },
   { name: "피자헛 치즈 멜팅포테이토", emoji: "🍕", category: "양식", brand: "피자헛", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["든든"], solo: false, group: true, tags: ["피자", "치즈", "감자"] },
   { name: "피자헛 콤비네이션", emoji: "🍕", category: "양식", brand: "피자헛", spicy: 0, form: "빵", flavors: ["느끼한"], moods: ["든든"], solo: false, group: true, tags: ["피자", "나눠먹기"] },
-  { name: "김밥천국 원조김밥", emoji: "🍙", category: "분식", brand: "김밥천국", spicy: 0, form: "밥", flavors: ["담백한"], moods: ["가볍게"], solo: true, group: false, tags: ["김밥", "간단"] },
-  { name: "김밥천국 참치김밥", emoji: "🍙", category: "분식", brand: "김밥천국", spicy: 0, form: "밥", flavors: ["담백한"], moods: ["가볍게"], solo: true, group: false, tags: ["김밥", "간단"] },
-  { name: "김밥천국 치즈라면", emoji: "🍜", category: "분식", brand: "김밥천국", spicy: 1, form: "면", flavors: ["느끼한"], moods: ["해장", "가볍게"], solo: true, group: false, tags: ["면", "국물"] },
-  { name: "김밥천국 제육덮밥", emoji: "🍛", category: "분식", brand: "김밥천국", spicy: 2, form: "밥", flavors: ["달콤한"], moods: ["든든"], solo: true, group: false, tags: ["밥", "덮밥"] },
-  { name: "김밥천국 돈까스", emoji: "🍱", category: "분식", brand: "김밥천국", spicy: 0, form: "고기", flavors: ["느끼한"], moods: ["든든"], solo: true, group: true, tags: ["튀김"] },
   { name: "치킨마요", emoji: "🍚", category: "한식", brand: "한솥도시락", spicy: 0, form: "밥", flavors: ["느끼한", "달콤한"], moods: ["든든"], solo: true, group: false, tags: ["밥", "덮밥"] },
   { name: "돈까스도련님고기고기", emoji: "🍱", category: "한식", brand: "한솥도시락", spicy: 0, form: "고기", flavors: ["느끼한"], moods: ["든든"], solo: true, group: false, tags: ["도시락", "튀김", "푸짐"] },
   { name: "진달래", emoji: "🍱", category: "한식", brand: "한솥도시락", spicy: 0, form: "밥", flavors: ["달콤한"], moods: ["든든"], solo: true, group: false, tags: ["도시락"] },
@@ -324,7 +319,7 @@ const CATEGORY_EMOJI = {
 
 // 프랜차이즈 브랜드 (메뉴의 brand 값과 같아야 한다)
 const BRANDS = [
-  "맥도날드", "롯데리아", "버거킹", "맘스터치", "교촌치킨", "BBQ", "굽네치킨", "bhc", "도미노피자", "피자헛", "김밥천국", "한솥도시락", "본죽", "서브웨이", "이삭토스트", "배스킨라빈스",
+  "맥도날드", "롯데리아", "버거킹", "맘스터치", "교촌치킨", "BBQ", "굽네치킨", "bhc", "도미노피자", "피자헛", "한솥도시락", "본죽", "서브웨이", "이삭토스트", "배스킨라빈스",
 ];
 
 // 아무거나 뽑기에 넣을 수 있는 메뉴. 브랜드 메뉴와 디저트는 빼고, 메뉴 탭에서 직접 고를 때만 나온다
