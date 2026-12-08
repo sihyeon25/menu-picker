@@ -334,6 +334,8 @@ const FILTER_DIMS = [
   { key: "flavor", label: "맛", options: ["매운", "안 매운", "느끼한", "달콤한", "담백한", "새콤한"] },
   { key: "mood", label: "상태", options: ["해장", "든든", "가볍게", "기운 나는", "스트레스 풀기"] },
   { key: "brand", label: "브랜드", options: BRANDS },
+  // 이 폰에서 직접 넣은 메뉴 (mine.js 가 mine: true 로 붙인다)
+  { key: "mine", label: "내 메뉴", options: ["내가 넣은 메뉴"] },
 ];
 
 function menuHasOption(menu, key, option) {
@@ -342,6 +344,7 @@ function menuHasOption(menu, key, option) {
     case "form": return menu.form === option;
     case "mood": return menu.moods.includes(option);
     case "brand": return menu.brand === option;
+    case "mine": return !!menu.mine;
     case "flavor":
       if (option === "매운") return menu.spicy >= 2;
       if (option === "안 매운") return menu.spicy <= 1;

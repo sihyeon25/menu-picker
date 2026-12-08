@@ -203,12 +203,8 @@
   mount();
   window.MyMenus = { openMine, openSuggest };
   const a = document.getElementById("btn-mine");
-  const b = document.getElementById("btn-suggest");
   if (a) a.addEventListener("click", openMine);
-  if (b) b.addEventListener("click", openSuggest);
-  // 둘러보기 위쪽 링크와 검색 결과가 없을 때 버튼도 같은 문의 창을 연다
-  const top = document.getElementById("btn-suggest-top");
-  if (top) top.addEventListener("click", () => openSuggest());
+  // 추가 문의는 둘러보기에서 검색 결과가 없을 때만 버튼이 보인다
   const empty = document.getElementById("btn-suggest-empty");
   const search = document.getElementById("browse-search");
   if (empty) empty.addEventListener("click", () => openSuggest(search ? search.value.trim() : ""));

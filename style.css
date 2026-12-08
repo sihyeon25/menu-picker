@@ -988,11 +988,6 @@ input:focus { border-color: var(--accent); }
 .mine-add { width: 100%; margin-top: 16px; }
 .mine-list { margin-top: 8px; }
 .sheet-panel input[type="text"] { width: 100%; }
-.browse-ask { margin: 0 4px 8px; color: var(--muted); font-size: 14px; font-weight: 600; }
-.ask-link {
-  background: none; border: 0; padding: 4px 2px; color: inherit;
-  font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer;
-}
 .empty-ask { text-align: center; }
 .empty-ask .empty { margin-bottom: 4px; }
 .empty-ask .pill { width: 100%; margin-top: 4px; }

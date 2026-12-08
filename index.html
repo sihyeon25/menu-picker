@@ -185,19 +185,17 @@
         <p id="browse-count" class="browse-count" aria-live="polite"></p>
         <button id="btn-browse-draw" class="pill pill-ink pill-mini" type="button">여기서 뽑기</button>
       </div>
-      <p class="browse-ask">찾는 메뉴가 없나요? <button id="btn-suggest-top" class="ask-link" type="button">📮 추가 문의하기</button></p>
       <p id="browse-note" class="g-hint browse-note">"여기서 뽑기"에는 브랜드 메뉴와 디저트가 빠져요. 브랜드 탭에서 브랜드를 고르면 그 메뉴로 뽑을 수 있어요.</p>
       <div id="browse-grid" class="menu-grid"></div>
       <div id="browse-empty" class="panel empty-ask" hidden>
-        <p class="empty">맞는 메뉴가 없어요. 다른 이름이나 종류로 찾아보세요.</p>
-        <p class="g-hint">앱에 없는 메뉴라면 개발자에게 추가해 달라고 알려 주세요.</p>
+        <p id="browse-empty-text" class="empty">맞는 메뉴가 없어요. 다른 이름이나 종류로 찾아보세요.</p>
+        <p id="browse-empty-hint" class="g-hint">앱에 없는 메뉴라면 개발자에게 추가해 달라고 알려 주세요.</p>
         <button id="btn-suggest-empty" class="pill pill-ink" type="button">📮 이 메뉴 추가 문의하기</button>
       </div>
       <div class="panel mine-box">
         <h2 class="panel-title">찾는 메뉴가 없나요?</h2>
         <div class="mine-btns">
           <button id="btn-mine" class="pill pill-line" type="button">✏️ 내 메뉴 넣기</button>
-          <button id="btn-suggest" class="pill pill-line" type="button">📮 추가 문의</button>
         </div>
       </div>
     </section>
@@ -373,13 +371,13 @@
   <div id="toast" class="toast" role="status" hidden></div>
 
   <script src="config.js?v=36"></script>
-  <script src="menus.js?v=36"></script>
+  <script src="menus.js?v=37"></script>
   <script src="photos.js?v=36"></script>
   <script src="photos-local.js?v=36"></script>
   <script src="mine.js?v=37"></script>
   <script src="places.js?v=36"></script>
-  <script src="app.js?v=36"></script>
-  <script type="module" src="group.js?v=36"></script>
+  <script src="app.js?v=37"></script>
+  <script type="module" src="group.js?v=37"></script>
   <script>
     // 홈 화면에 추가했을 때 앱처럼 열리도록 서비스 워커를 등록한다 (https 나 localhost 에서만 동작)
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
