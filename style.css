@@ -988,6 +988,9 @@ input:focus { border-color: var(--accent); }
 .mine-add { width: 100%; margin-top: 16px; }
 .mine-list { margin-top: 8px; }
 .sheet-panel input[type="text"] { width: 100%; }
+.empty-ask { text-align: center; }
+.empty-ask .empty { margin-bottom: 4px; }
+.empty-ask .pill { width: 100%; margin-top: 4px; }
 
 /* ---------- 안내 문구 ---------- */
 .home-note { margin: 10px 4px 0; }

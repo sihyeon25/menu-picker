@@ -470,7 +470,7 @@
   const browse = {
     dim: "kind",   // 지금 보고 있는 구분 기준
     q: "",
-    sel: { kind: new Set(), form: new Set(), flavor: new Set(), mood: new Set(), brand: new Set() },
+    sel: { kind: new Set(), form: new Set(), flavor: new Set(), mood: new Set(), brand: new Set(), mine: new Set() },
   };
 
   function browseItems() {
@@ -627,6 +627,13 @@
     $("btn-browse-draw").disabled = browsePool().length === 0;
     $("browse-note").hidden = browse.sel.brand.size > 0 || browse.dim === "brand";
     $("browse-empty").hidden = items.length > 0;
+    // 내 메뉴 탭인데 아직 넣은 메뉴가 없으면, 추가 문의 대신 내 메뉴 넣기를 안내한다
+    const noMine = browse.dim === "mine" && !browse.q && !MENUS.some((m) => m.mine);
+    $("browse-empty-text").textContent = noMine
+      ? "아직 넣은 내 메뉴가 없어요. 아래 ✏️ 내 메뉴 넣기로 자주 먹는 메뉴를 넣어 보세요."
+      : "맞는 메뉴가 없어요. 다른 이름이나 종류로 찾아보세요.";
+    $("browse-empty-hint").hidden = noMine;
+    $("btn-suggest-empty").hidden = noMine;
 
     const groups = browseGroups();
     if (!groups) {

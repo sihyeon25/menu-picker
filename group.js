@@ -672,7 +672,7 @@ function closePlaceVote() {
 const pick = {
   dim: "kind",
   q: "",
-  sel: { kind: new Set(), form: new Set(), flavor: new Set(), mood: new Set(), brand: new Set() },
+  sel: { kind: new Set(), form: new Set(), flavor: new Set(), mood: new Set(), brand: new Set(), mine: new Set() },
   built: false,
 };
 

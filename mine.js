@@ -161,7 +161,8 @@
 
   // ---------- 메뉴 추가 문의 ----------
   const LAST = "suggestAt";
-  function openSuggest() {
+  // prefill: 둘러보기 검색어처럼 미리 채워 둘 메뉴 이름 (클릭 이벤트로 불리면 무시)
+  function openSuggest(prefill) {
     openSheet("메뉴 추가 문의", (panel, close) => {
       panel.appendChild(sheetHead("메뉴 추가 문의", close));
       panel.appendChild(el("p", "credits-note", "앱에 없는 메뉴나 브랜드를 알려 주세요. 개발자에게 전달돼요. 개인정보는 적지 마세요."));
@@ -171,6 +172,7 @@
       text.placeholder = "예: 노브랜드버거 불고기버거";
       text.setAttribute("aria-label", "추가하고 싶은 메뉴");
       text.autocomplete = "off";
+      if (typeof prefill === "string") text.value = prefill.slice(0, 80);
       const send = el("button", "pill pill-ink mine-add", "보내기");
       send.type = "button";
       send.addEventListener("click", async () => {
@@ -201,7 +203,9 @@
   mount();
   window.MyMenus = { openMine, openSuggest };
   const a = document.getElementById("btn-mine");
-  const b = document.getElementById("btn-suggest");
   if (a) a.addEventListener("click", openMine);
-  if (b) b.addEventListener("click", openSuggest);
+  // 추가 문의는 둘러보기에서 검색 결과가 없을 때만 버튼이 보인다
+  const empty = document.getElementById("btn-suggest-empty");
+  const search = document.getElementById("browse-search");
+  if (empty) empty.addEventListener("click", () => openSuggest(search ? search.value.trim() : ""));
 })();
