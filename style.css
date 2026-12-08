@@ -1002,3 +1002,27 @@ input:focus { border-color: var(--accent); }
 }
 .g-place-result { margin-bottom: 14px; }
 .g-place-result .g-r-name { font-size: 26px; }
+
+/* ---------- 맵기 켜기/끄기: 켜면 카드가 불타오른다 ---------- */
+.mini-hot { position: relative; overflow: hidden; transition: background 0.3s, box-shadow 0.3s; }
+.mchip-fire { padding: 14px 0; font-size: 15px; }
+.mchip-fire .flame { display: inline-block; filter: grayscale(0.7); transition: filter 0.2s; }
+.mini-hot:has(.mchip-fire[aria-pressed="true"]) {
+  background: linear-gradient(160deg, #FF6A3D 0%, #E8261B 60%, #B3130F 100%);
+  box-shadow: 0 8px 22px rgba(232, 38, 27, 0.45);
+  color: #fff;
+}
+.mchip-fire[aria-pressed="true"] {
+  background: #fff; color: #C21A12; transform: none;
+  box-shadow: 0 0 0 3px rgba(255, 220, 120, 0.7);
+}
+.mchip-fire[aria-pressed="true"] .flame {
+  filter: none; animation: flame-dance 0.7s ease-in-out infinite alternate;
+}
+@keyframes flame-dance {
+  from { transform: scale(1) rotate(-6deg); }
+  to { transform: scale(1.3) rotate(6deg) translateY(-2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mchip-fire[aria-pressed="true"] .flame { animation: none; }
+}

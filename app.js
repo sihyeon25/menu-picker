@@ -128,7 +128,6 @@
     if (state.categories.size > 0 && !state.categories.has(menu.category)) return false;
     if (state.people === "solo" && !menu.solo) return false;
     if (state.people === "group" && !menu.group) return false;
-    if (state.spice === "mild" && menu.spicy > 1) return false;
     if (state.spice === "hot" && menu.spicy < 2) return false;
     return true;
   }
