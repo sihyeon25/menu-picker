@@ -146,7 +146,7 @@
   // ---------- 조건 고르기 ----------
   function buildTiles() {
     const box = $("tiles");
-    CATEGORIES.forEach((name) => {
+    CATEGORIES.filter((name) => name !== "디저트").forEach((name) => {
       const b = el("button", "tile");
       b.type = "button";
       b.style.setProperty("--tone", CATEGORY_TONE[name]);

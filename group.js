@@ -920,7 +920,7 @@ async function start() {
   }
 
   try {
-    ({ Store } = await import("./store.js?v=22"));
+    ({ Store } = await import("./store.js?v=23"));
   } catch (e) {
     console.error(e);
     status("서버에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.");
