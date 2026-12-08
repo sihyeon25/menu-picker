@@ -4,7 +4,6 @@
   // ---------- 상태 (저장하지 않음) ----------
   const state = {
     categories: new Set(),
-    people: "any",
     spice: "any",
     excluded: new Set(),
     shown: new Set(),   // 이번 방문에서 이미 보여준 메뉴
@@ -126,8 +125,6 @@
   function matches(menu) {
     if (state.excluded.has(menu.name)) return false;
     if (state.categories.size > 0 && !state.categories.has(menu.category)) return false;
-    if (state.people === "solo" && !menu.solo) return false;
-    if (state.people === "group" && !menu.group) return false;
     if (state.spice === "hot" && menu.spicy < 2) return false;
     return true;
   }
@@ -216,7 +213,6 @@
 
   function resetConditions() {
     state.categories.clear();
-    state.people = "any";
     state.spice = "any";
     state.excluded.clear();
     document.querySelectorAll(".tile").forEach((t) => {
@@ -699,7 +695,7 @@
     setGreeting();
     buildTiles();
     buildBrowse();
-    bindToggle("chips-people", "people");
+    $("btn-go-group").addEventListener("click", () => go("group"));
     bindToggle("chips-spice", "spice");
 
     const list = $("menu-names");

@@ -26,7 +26,7 @@
   </script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="style.css?v=25">
+  <link rel="stylesheet" href="style.css?v=26">
 </head>
 <body>
   <!-- 앱을 열 때 나오는 화면 -->
@@ -94,13 +94,10 @@
       <div id="tiles" class="tiles" role="group" aria-label="음식 종류"></div>
 
       <div class="duo">
-        <div class="mini mini-sky">
-          <div class="mini-title">누구랑?</div>
-          <div class="mini-chips" id="chips-people">
-            <button class="mchip" type="button" data-value="solo" aria-pressed="false">🙂 혼자</button>
-            <button class="mchip" type="button" data-value="group" aria-pressed="false">👥 같이</button>
-          </div>
-        </div>
+        <button id="btn-go-group" class="mini mini-sky mini-link" type="button">
+          <span class="mini-title">친구랑<br>정하기</span>
+          <span class="mini-go">👥 같이 가기 <span aria-hidden="true">→</span></span>
+        </button>
         <div class="mini mini-hot">
           <div class="mini-title">맵기</div>
           <div class="mini-chips" id="chips-spice">
@@ -370,14 +367,14 @@
   <div id="confetti" class="confetti" aria-hidden="true"></div>
   <div id="toast" class="toast" role="status" hidden></div>
 
-  <script src="config.js?v=25"></script>
-  <script src="menus.js?v=25"></script>
-  <script src="photos.js?v=25"></script>
-  <script src="photos-local.js?v=25"></script>
-  <script src="mine.js?v=25"></script>
-  <script src="places.js?v=25"></script>
-  <script src="app.js?v=25"></script>
-  <script type="module" src="group.js?v=25"></script>
+  <script src="config.js?v=26"></script>
+  <script src="menus.js?v=26"></script>
+  <script src="photos.js?v=26"></script>
+  <script src="photos-local.js?v=26"></script>
+  <script src="mine.js?v=26"></script>
+  <script src="places.js?v=26"></script>
+  <script src="app.js?v=26"></script>
+  <script type="module" src="group.js?v=26"></script>
   <script>
     // 홈 화면에 추가했을 때 앱처럼 열리도록 서비스 워커를 등록한다 (https 나 localhost 에서만 동작)
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
