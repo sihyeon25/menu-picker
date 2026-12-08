@@ -1056,3 +1056,26 @@ input:focus { border-color: var(--accent); }
 @media (hover: hover) and (pointer: fine) {
   .cat-row { flex-wrap: wrap; overflow: visible; margin: 0; padding: 2px 0; }
 }
+
+/* ---------- 메인 제목: 글자가 한 자씩 물결처럼 튀고, "뭐 먹지?"에 색이 흐른다 ---------- */
+.title-wave .ch {
+  display: inline-block;
+  animation: title-wave 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.09s);
+}
+.title-wave .grad {
+  background: linear-gradient(90deg, var(--accent), var(--peach), #F5B83D, var(--accent));
+  background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  animation: title-wave 2.4s ease-in-out infinite, title-shine 4s linear infinite;
+  animation-delay: calc(var(--i) * 0.09s), 0s;
+}
+@keyframes title-wave {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-10px) rotate(-4deg); }
+}
+@keyframes title-shine { to { background-position: 300% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .title-wave .ch, .title-wave .grad { animation: none; }
+}
