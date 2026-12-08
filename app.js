@@ -497,6 +497,7 @@
         browse.dim = d.key;
         renderDims();
         renderOptions();
+        renderBrowse();
       });
       box.appendChild(b);
     });
@@ -560,9 +561,29 @@
     box.hidden = total === 0;
   }
 
+  // 고른 기준(탭)에 세부 칩을 하나도 안 골랐으면, 그 기준의 항목별로 묶어서 보여 준다
+  // (예: 종류 탭이면 한식, 중식... 별로. 브랜드 탭이면 브랜드 메뉴만 브랜드별로)
+  function browseGroups() {
+    const dim = FILTER_DIMS.find((d) => d.key === browse.dim);
+    if (browse.sel[dim.key].size > 0) return null;
+    const items = browseItems();
+    return dim.options
+      .map((opt) => ({ opt, dim, list: items.filter((m) => menuHasOption(m, dim.key, opt)) }))
+      .filter((g) => g.list.length > 0);
+  }
+
+  function shownItems() {
+    const groups = browseGroups();
+    if (!groups) return browseItems();
+    const seen = new Set();
+    groups.forEach((g) => g.list.forEach((m) => seen.add(m)));
+    return Array.from(seen);
+  }
+
   function browsePool() {
-    const brandChosen = browse.sel.brand.size > 0;
-    return brandChosen ? browseItems() : browseItems().filter(isPickable);
+    const brandChosen = browse.sel.brand.size > 0 || browse.dim === "brand";
+    const items = shownItems();
+    return brandChosen ? items : items.filter(isPickable);
   }
 
   function drawFromBrowse() {
@@ -572,40 +593,54 @@
     drawFrom(pool, "browse");
   }
 
+  function makeCard(m, i) {
+    const card = el("button", "menu-card");
+    card.type = "button";
+    card.style.setProperty("--tone", CATEGORY_TONE[m.category]);
+    card.style.setProperty("--n", Math.min(i, 12));
+
+    const visual = el("span", "mc-visual");
+    visual.appendChild(el("span", "mc-emoji", m.emoji));
+    if (m.photo) {
+      const img = el("img", "mc-photo");
+      img.alt = m.name;
+      img.loading = "lazy";
+      img.src = m.photo;
+      img.onerror = () => img.remove();
+      visual.appendChild(img);
+    }
+    if (m.spicy > 0) visual.appendChild(spiceBadge(m.spicy));
+    card.append(visual, el("span", "mc-name", m.name), el("span", "mc-meta", (m.brand || m.category) + " · " + SPICE_LABELS[m.spicy]));
+    card.addEventListener("click", () => {
+      state.browseY = window.scrollY;
+      showResult(m, { spin: false, from: "browse" });
+    });
+    return card;
+  }
+
   function renderBrowse() {
     const grid = $("browse-grid");
     grid.innerHTML = "";
     renderSummary();
-    const items = browseItems();
+    const items = shownItems();
     $("browse-count").textContent = items.length + "개";
     $("btn-browse-draw").disabled = browsePool().length === 0;
-    $("browse-note").hidden = browse.sel.brand.size > 0;
+    $("browse-note").hidden = browse.sel.brand.size > 0 || browse.dim === "brand";
     $("browse-empty").hidden = items.length > 0;
 
-    items.forEach((m, i) => {
-      const card = el("button", "menu-card");
-      card.type = "button";
-      card.style.setProperty("--tone", CATEGORY_TONE[m.category]);
-      card.style.setProperty("--n", Math.min(i, 12));
-
-      const visual = el("span", "mc-visual");
-      visual.appendChild(el("span", "mc-emoji", m.emoji));
-      if (m.photo) {
-        const img = el("img", "mc-photo");
-        img.alt = m.name;
-        img.loading = "lazy";
-        img.src = m.photo;
-        img.onerror = () => img.remove();
-        visual.appendChild(img);
-      }
-      if (m.spicy > 0) visual.appendChild(spiceBadge(m.spicy));
-      card.append(visual, el("span", "mc-name", m.name), el("span", "mc-meta", (m.brand || m.category) + " · " + SPICE_LABELS[m.spicy]));
-      card.addEventListener("click", () => {
-        state.browseY = window.scrollY;
-        showResult(m, { spin: false, from: "browse" });
+    const groups = browseGroups();
+    if (!groups) {
+      items.forEach((m, i) => grid.appendChild(makeCard(m, i)));
+    } else {
+      groups.forEach((g) => {
+        const head = el("h3", "menu-group");
+        head.append(g.opt, el("small", "", g.list.length + "개"));
+        if (g.dim.key === "kind") head.style.setProperty("--tone", CATEGORY_TONE[g.opt]);
+        if (g.dim.key === "flavor") head.style.setProperty("--tone", FLAVOR_TONE[g.opt]);
+        grid.appendChild(head);
+        g.list.forEach((m, i) => grid.appendChild(makeCard(m, i)));
       });
-      grid.appendChild(card);
-    });
+    }
   }
 
   // 내 메뉴를 넣거나 지우면 목록을 다시 그린다
