@@ -608,6 +608,9 @@
     });
   }
 
+  // 내 메뉴를 넣거나 지우면 목록을 다시 그린다
+  window.addEventListener("mymenus", () => renderBrowse());
+
   function buildBrowse() {
     renderDims();
     renderOptions();

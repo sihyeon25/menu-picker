@@ -19,7 +19,7 @@
   </script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="style.css?v=20">
+  <link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
   <!-- 앱을 열 때 나오는 화면 -->
@@ -190,6 +190,13 @@
       </div>
       <div id="browse-grid" class="menu-grid"></div>
       <p id="browse-empty" class="empty" hidden>맞는 메뉴가 없어요. 다른 이름이나 종류로 찾아보세요.</p>
+      <div class="panel mine-box">
+        <h2 class="panel-title">찾는 메뉴가 없나요?</h2>
+        <div class="mine-btns">
+          <button id="btn-mine" class="pill pill-line" type="button">✏️ 내 메뉴 넣기</button>
+          <button id="btn-suggest" class="pill pill-line" type="button">📮 추가 문의</button>
+        </div>
+      </div>
     </section>
 
     <!-- 다같이 정하기: 방 코드로 여러 폰이 모여 후보를 넣고 룰렛이나 투표로 정한다 (group.js) -->
@@ -350,13 +357,14 @@
   <div id="confetti" class="confetti" aria-hidden="true"></div>
   <div id="toast" class="toast" role="status" hidden></div>
 
-  <script src="config.js?v=20"></script>
-  <script src="menus.js?v=20"></script>
-  <script src="photos.js?v=20"></script>
-  <script src="photos-local.js?v=20"></script>
-  <script src="places.js?v=20"></script>
-  <script src="card.js?v=20"></script>
-  <script src="app.js?v=20"></script>
-  <script type="module" src="group.js?v=20"></script>
+  <script src="config.js?v=21"></script>
+  <script src="menus.js?v=21"></script>
+  <script src="photos.js?v=21"></script>
+  <script src="photos-local.js?v=21"></script>
+  <script src="mine.js?v=21"></script>
+  <script src="places.js?v=21"></script>
+  <script src="card.js?v=21"></script>
+  <script src="app.js?v=21"></script>
+  <script type="module" src="group.js?v=21"></script>
 </body>
 </html>

@@ -131,6 +131,13 @@ export const Store = {
     return onValue(roomRef(code), (snap) => cb(snap.val()), () => cb(null));
   },
 
+  // 메뉴 추가 문의: 개발자가 Firebase 콘솔에서 읽는다 (앱에서는 읽지 못한다)
+  async suggest(text) {
+    await set(push(ref(db, "suggestions")), {
+      text: String(text).slice(0, 80), by: myId, at: serverTimestamp(),
+    });
+  },
+
   async addItem(code, poll, item) {
     const items = (await get(child(pollRef(code, poll), "items"))).val() || {};
     const key = item.name.replace(/\s+/g, "");

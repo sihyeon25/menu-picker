@@ -2,6 +2,17 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "suggestions": {
+      ".read": false,
+      "$id": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['text', 'by', 'at'])",
+        "text": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80" },
+        "by": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "at": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
     "rooms": {
       "$code": {
         ".read": true,

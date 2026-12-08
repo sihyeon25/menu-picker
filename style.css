@@ -978,3 +978,13 @@ input:focus { border-color: var(--accent); }
   background: var(--bg); text-align: center;
 }
 .pick-foot .pill { width: 100%; }
+
+/* ---------- 내 메뉴 / 추가 문의 ---------- */
+.mine-box { margin-top: 18px; }
+.mine-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.mine-btns .pill { flex: 1; }
+.cat-wrap { flex-wrap: wrap; overflow: visible; margin: 0; padding: 2px 0; }
+.mine-label { margin: 14px 0 6px; font-size: 13px; font-weight: 800; color: var(--muted); }
+.mine-add { width: 100%; margin-top: 16px; }
+.mine-list { margin-top: 8px; }
+.sheet-panel input[type="text"] { width: 100%; }
