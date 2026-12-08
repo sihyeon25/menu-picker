@@ -120,7 +120,7 @@ const MENUS = [
   { name: "타코", emoji: "🌮", category: "양식", spicy: 1, form: "기타", flavors: ["새콤한"], moods: ["가볍게"], solo: true, group: true, tags: ["멕시칸"] },
   { name: "부리또", emoji: "🌯", category: "양식", spicy: 1, form: "기타", flavors: ["느끼한"], moods: ["든든"], solo: true, group: false, tags: ["멕시칸"] },
   { name: "프렌치토스트", emoji: "🍞", category: "양식", spicy: 0, form: "빵", flavors: ["달콤한"], moods: ["가볍게"], solo: true, group: false, tags: ["브런치", "디저트"] },
-  { name: "와플", emoji: "🧇", category: "양식", spicy: 0, form: "빵", flavors: ["달콤한"], moods: ["가볍게"], solo: true, group: true, tags: ["디저트", "간식"] },
+  { name: "와플", emoji: "🧇", category: "디저트", spicy: 0, form: "빵", flavors: ["달콤한"], moods: ["가볍게"], solo: true, group: true, tags: ["디저트", "간식"] },
   { name: "팬케이크", emoji: "🥞", category: "양식", spicy: 0, form: "빵", flavors: ["달콤한"], moods: ["가볍게"], solo: true, group: true, tags: ["브런치", "디저트"] },
   { name: "그라탕", emoji: "🧀", category: "양식", spicy: 0, form: "밥", flavors: ["느끼한"], moods: ["든든"], solo: true, group: true, tags: ["치즈"] },
   { name: "크림수프", emoji: "🥣", category: "양식", spicy: 0, form: "기타", flavors: ["느끼한", "담백한"], moods: ["가볍게"], solo: true, group: false, tags: ["국물"] },
@@ -135,7 +135,7 @@ const MENUS = [
   { name: "주먹밥", emoji: "🍙", category: "분식", spicy: 0, form: "밥", flavors: ["담백한"], moods: ["가볍게"], solo: true, group: false, tags: ["간단"] },
   { name: "떡꼬치", emoji: "🍢", category: "분식", spicy: 1, form: "기타", flavors: ["달콤한"], moods: ["가볍게"], solo: true, group: true, tags: ["간식"] },
   { name: "비빔면", emoji: "🍜", category: "분식", spicy: 2, form: "면", flavors: ["새콤한", "달콤한"], moods: ["가볍게"], solo: true, group: false, tags: ["면", "새콤"] },
-  { name: "호떡", emoji: "🥞", category: "분식", spicy: 0, form: "기타", flavors: ["달콤한"], moods: ["가볍게"], solo: true, group: true, tags: ["간식", "디저트"] },
+  { name: "호떡", emoji: "🥞", category: "디저트", spicy: 0, form: "기타", flavors: ["달콤한"], moods: ["가볍게"], solo: true, group: true, tags: ["간식", "디저트"] },
   // 일반 메뉴 추가
   { name: "콩나물국밥", emoji: "🍲", category: "한식", spicy: 0, form: "밥", flavors: ["담백한"], moods: ["해장", "든든"], solo: true, group: true, tags: ["국물", "해장"] },
   { name: "청국장", emoji: "🥘", category: "한식", spicy: 1, form: "밥", flavors: ["담백한"], moods: ["든든"], solo: true, group: true, tags: ["국물", "밥"] },

@@ -47,7 +47,6 @@
 
   function go(view) {
     $("confetti").innerHTML = "";   // 화면이 바뀌면 남은 종이가루를 치운다
-    $("share-sheet").hidden = true;
     VIEWS.forEach((v) => { $("view-" + v).hidden = v !== view; });
     const tab = view === "result" ? state.returnTo : view;
     document.querySelectorAll(".dock-item").forEach((b) => {
@@ -691,141 +690,7 @@
     }
   }
 
-  // ---------- 카드 이미지 공유 ----------
-  let cardBlob = null;
-  let cardUrl = null;
-  let lastFocus = null;
-  // 카카오톡·인스타그램 같은 앱 안 브라우저는 파일 저장을 막는다 ("지원하지 않는 파일 형식")
-  const UA = navigator.userAgent;
-  const IN_APP = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(UA);
-  const IN_KAKAO = /KAKAOTALK/i.test(UA);
-
-  function blobToDataUrl(blob) {
-    return new Promise((resolve, reject) => {
-      const r = new FileReader();
-      r.onload = () => resolve(r.result);
-      r.onerror = reject;
-      r.readAsDataURL(blob);
-    });
-  }
-
-  // 지금 페이지를 폰의 기본 브라우저로 다시 연다
-  function openExternal() {
-    if (IN_KAKAO) {
-      location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href);
-    } else {
-      toast("화면 구석의 ⋮ 메뉴에서 '다른 브라우저로 열기'를 눌러 주세요");
-    }
-  }
-
-  function closeShare() {
-    $("share-sheet").hidden = true;
-    if (lastFocus) lastFocus.focus();
-  }
-
-  async function openShare() {
-    const m = state.current;
-    if (!m) return;
-    lastFocus = document.activeElement;
-    try {
-      cardBlob = await Card.make(m);
-    } catch (e) {
-      cardBlob = null;
-    }
-    if (!cardBlob) {
-      shareText();   // 이미지를 못 만들면 글자로 공유한다
-      return;
-    }
-    if (cardUrl) URL.revokeObjectURL(cardUrl);
-    cardUrl = URL.createObjectURL(cardBlob);
-    // 앱 안 브라우저는 길게 눌러 저장할 수 있도록 blob 대신 data 주소를 쓴다
-    let shown = cardUrl;
-    if (IN_APP) {
-      try { shown = await blobToDataUrl(cardBlob); } catch (e) { /* blob 주소를 그대로 쓴다 */ }
-    }
-    $("share-img").src = shown;
-    $("share-inapp").hidden = !IN_APP;
-    $("share-sheet").hidden = false;
-    $("btn-share-send").focus();
-  }
-
-  function shareMessage(m) {
-    const url = /^https?:/.test(location.href) ? location.href : "";
-    return "오늘 메뉴는 \"" + m.name + "\" " + m.emoji + " ! (오늘 뭐 먹지?)" + (url ? " " + url : "");
-  }
-
-  async function sendCard() {
-    const m = state.current;
-    if (!m || !cardBlob) return;
-    // 파일 이름은 영문으로 한다 (한글 이름은 일부 폰·앱이 "지원하지 않는 형식"으로 거부한다)
-    const file = new File([cardBlob], "menu-card.png", { type: "image/png" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      // 글을 같이 보내면 거부하는 앱이 있어서, 안 되면 이미지만 다시 시도한다
-      const attempts = [{ files: [file], text: shareMessage(m) }, { files: [file] }];
-      for (const data of attempts) {
-        try {
-          await navigator.share(data);
-          return;
-        } catch (e) {
-          if (e && e.name === "AbortError") return;
-        }
-      }
-    }
-    // 앱 안 브라우저에서는 파일 내려받기를 시도하지 않는다 (오류 화면만 뜬다)
-    if (IN_APP) {
-      toast("앱 안에서는 저장이 막혀 있어요. 카드를 길게 누르거나 기본 브라우저로 열어 주세요");
-      return;
-    }
-    // 이미지 공유를 쓸 수 없을 때(주로 PC): 이미지를 저장하고 글은 복사한다
-    const saved = saveCard();
-    let copied = false;
-    try {
-      await navigator.clipboard.writeText(shareMessage(m));
-      copied = true;
-    } catch (e) { /* 복사가 막혀 있어도 계속한다 */ }
-    toast(saved
-      ? (copied ? "이미지를 저장하고 글을 복사했어요" : "이미지를 저장했어요")
-      : "저장이 안 돼요. 카드를 길게 눌러 저장하세요");
-  }
-
-  // 이미지를 파일로 내려받는다. 못 하면 false (카카오톡 같은 앱 안 브라우저 등)
-  function saveCard() {
-    const m = state.current;
-    if (!m || !cardUrl || IN_APP) return false;
-    try {
-      const a = document.createElement("a");
-      a.href = cardUrl;
-      a.download = "menu-card.png";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  // ---------- 글로 공유 (이미지를 못 쓸 때) ----------
-  async function shareText() {
-    const m = state.current;
-    if (!m) return;
-    const text = "오늘 메뉴는 \"" + m.name + "\" " + m.emoji + " ! (오늘 뭐 먹지?)";
-    const url = /^https?:/.test(location.href) ? location.href : undefined;
-    if (navigator.share) {
-      try {
-        await navigator.share(url ? { text, url } : { text });
-        return;
-      } catch (e) {
-        if (e && e.name === "AbortError") return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(url ? text + " " + url : text);
-      toast("복사했어요. 붙여넣어서 보내세요");
-    } catch (e) {
-      toast("공유하지 못했어요");
-    }
-  }
+  let lastFocus = null;   // 시트를 닫으면 눌렀던 버튼으로 돌아간다
 
   // ---------- 시작 ----------
   function init() {
@@ -855,30 +720,13 @@
     $("btn-filter").addEventListener("click", drawFiltered);
     $("btn-reset").addEventListener("click", resetConditions);
     $("btn-again").addEventListener("click", () => { if (state.again && !state.spinning) state.again(); });
-    $("btn-share").addEventListener("click", openShare);
-    $("btn-share-send").addEventListener("click", sendCard);
-    $("btn-share-save").addEventListener("click", () => {
-      toast(saveCard() ? "이미지를 저장했어요" : "저장이 안 돼요. 카드를 길게 눌러 저장하세요");
-    });
-    $("btn-share-close").addEventListener("click", closeShare);
-    $("btn-open-external").addEventListener("click", openExternal);
     $("btn-credits").addEventListener("click", openCredits);
     $("btn-credits-close").addEventListener("click", closeCredits);
     $("credits-sheet").addEventListener("click", (e) => {
       if (e.target === $("credits-sheet")) closeCredits();
     });
 
-    // 앱 안 브라우저로 열었다면 처음부터 알려 준다
-    if (IN_APP) {
-      $("inapp-banner").hidden = false;
-      $("btn-banner-open").addEventListener("click", openExternal);
-      $("btn-banner-close").addEventListener("click", () => { $("inapp-banner").hidden = true; });
-    }
-    $("share-sheet").addEventListener("click", (e) => {
-      if (e.target === $("share-sheet")) closeShare();
-    });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !$("share-sheet").hidden) closeShare();
       if (e.key === "Escape" && !$("credits-sheet").hidden) closeCredits();
     });
     $("place-form").addEventListener("submit", searchPlaces);
