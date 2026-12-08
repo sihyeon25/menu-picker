@@ -988,3 +988,17 @@ input:focus { border-color: var(--accent); }
 .mine-add { width: 100%; margin-top: 16px; }
 .mine-list { margin-top: 8px; }
 .sheet-panel input[type="text"] { width: 100%; }
+
+/* ---------- 안내 문구 ---------- */
+.home-note { margin: 10px 4px 0; }
+.browse-note { margin: 6px 2px 10px; }
+
+/* ---------- 식당 투표 ---------- */
+.g-place-row { display: flex; align-items: stretch; gap: 8px; }
+.g-place-row .g-rank { flex: 1; min-width: 0; text-align: left; }
+.g-place-map {
+  flex: none; display: flex; align-items: center; padding: 0 12px; border-radius: 16px;
+  background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 800; text-decoration: none;
+}
+.g-place-result { margin-bottom: 14px; }
+.g-place-result .g-r-name { font-size: 26px; }

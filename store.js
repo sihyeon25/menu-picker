@@ -30,6 +30,7 @@ if (cfg.FIREBASE_EMULATOR) {
 
 const ROOM_TTL = 12 * 60 * 60 * 1000;   // 12시간이 지난 방은 없는 방으로 보고, 코드를 다시 쓴다
 const MAX_ITEMS = 30;
+const MAX_PLACES = 10;
 
 const roomRef = (code) => ref(db, "rooms/" + code);
 const pollRef = (code, poll) => ref(db, "rooms/" + code + "/polls/" + poll);
@@ -180,8 +181,48 @@ export const Store = {
     await set(child(pollRef(code, poll), "result"), result);
   },
 
-  // 다시 하기: 결과와 표를 지우고 후보는 남긴다
+  // 다시 하기: 결과와 표를 지우고 후보는 남긴다. 메뉴를 다시 정하면 식당 투표도 비운다
   async reset(code, poll) {
+    if (poll === "menu") {
+      await update(ref(db, "rooms/" + code + "/polls"), { "menu/result": null, "menu/votes": null, place: null });
+      return;
+    }
     await update(pollRef(code, poll), { result: null, votes: null });
+  },
+
+  // 식당 후보 여러 개를 넣는다. 이름이 같은 후보는 건너뛰고, 넣은 개수를 돌려준다
+  async addPlaces(code, list) {
+    const base = pollRef(code, "place");
+    const have = (await get(child(base, "items"))).val() || {};
+    const names = new Set(Object.values(have).map((it) => it.name.replace(/\s+/g, "")));
+    let count = Object.keys(have).length;
+    let added = 0;
+    for (const p of list) {
+      const key = p.name.replace(/\s+/g, "");
+      if (names.has(key) || count >= MAX_PLACES) continue;
+      names.add(key);
+      count += 1;
+      added += 1;
+      await set(push(child(base, "items")), {
+        name: p.name.slice(0, 40),
+        category: (p.category || "").slice(0, 30),
+        address: (p.address || "").slice(0, 80),
+        url: /^https?:\/\//.test(p.url || "") ? p.url.slice(0, 200) : "",
+        by: myId,
+        at: serverTimestamp(),
+      });
+    }
+    return added;
+  },
+
+  async setPlaceResult(code, item, tie) {
+    await set(child(pollRef(code, "place"), "result"), {
+      id: item.id, name: item.name, address: item.address || "", url: item.url || "",
+      tie: !!tie, by: myId, at: serverTimestamp(),
+    });
+  },
+
+  async resetPlace(code) {
+    await update(pollRef(code, "place"), { result: null, votes: null });
   },
 };

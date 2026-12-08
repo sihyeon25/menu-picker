@@ -566,8 +566,13 @@
     box.hidden = total === 0;
   }
 
+  function browsePool() {
+    const brandChosen = browse.sel.brand.size > 0;
+    return brandChosen ? browseItems() : browseItems().filter(isPickable);
+  }
+
   function drawFromBrowse() {
-    const pool = browseItems();
+    const pool = browsePool();
     if (pool.length === 0) return;
     state.browseY = window.scrollY;
     drawFrom(pool, "browse");
@@ -579,7 +584,8 @@
     renderSummary();
     const items = browseItems();
     $("browse-count").textContent = items.length + "개";
-    $("btn-browse-draw").disabled = items.length === 0;
+    $("btn-browse-draw").disabled = browsePool().length === 0;
+    $("browse-note").hidden = browse.sel.brand.size > 0;
     $("browse-empty").hidden = items.length > 0;
 
     items.forEach((m, i) => {

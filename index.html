@@ -4,6 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#FFFAF4">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="오늘 뭐 먹지?">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>오늘 뭐 먹지?</title>
   <script>
     // 화면이 그려지기 전에 라이트/다크를 정해서 깜빡임을 막는다
@@ -19,7 +26,7 @@
   </script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
   <!-- 앱을 열 때 나오는 화면 -->
@@ -86,6 +93,8 @@
         </span>
         <span class="hero-emoji" aria-hidden="true">🎲</span>
       </button>
+
+      <p class="g-hint home-note">프랜차이즈 브랜드 메뉴는 뽑기에 들어가지 않아요. 메뉴 탭에서 직접 골라 보세요.</p>
 
       <h2 class="section-title">골라서 뽑기</h2>
 
@@ -188,6 +197,7 @@
         <p id="browse-count" class="browse-count" aria-live="polite"></p>
         <button id="btn-browse-draw" class="pill pill-ink pill-mini" type="button">여기서 뽑기</button>
       </div>
+      <p id="browse-note" class="g-hint browse-note">"여기서 뽑기"에는 브랜드 메뉴가 빠져요. 브랜드 탭에서 브랜드를 고르면 그 메뉴로 뽑을 수 있어요.</p>
       <div id="browse-grid" class="menu-grid"></div>
       <p id="browse-empty" class="empty" hidden>맞는 메뉴가 없어요. 다른 이름이나 종류로 찾아보세요.</p>
       <div class="panel mine-box">
@@ -285,8 +295,37 @@
           <h2 id="g-r-name" class="g-r-name"></h2>
           <p id="g-r-by" class="g-r-by"></p>
           <div class="btn-row">
-            <button id="g-r-places" class="pill pill-ink" type="button">식당 찾기</button>
             <button id="g-r-again" class="pill pill-soft" type="button">다시 정하기</button>
+          </div>
+        </section>
+
+        <section id="g-place" class="panel" hidden>
+          <h2 class="panel-title">🏪 식당도 같이 정해요 <small id="g-place-menu" class="g-count"></small></h2>
+          <div id="g-place-result" class="g-result g-place-result" hidden aria-live="polite">
+            <small>오늘은 여기서!</small>
+            <h2 id="g-pr-name" class="g-r-name"></h2>
+            <p id="g-pr-addr" class="g-r-by"></p>
+            <div class="btn-row">
+              <a id="g-pr-link" class="pill pill-ink" target="_blank" rel="noopener">지도에서 보기</a>
+              <button id="g-pr-again" class="pill pill-soft" type="button">다시 투표</button>
+            </div>
+          </div>
+          <div id="g-place-body">
+            <form id="g-place-form" class="inline-form">
+              <input id="g-area" type="text" maxlength="20" placeholder="동네 이름 (예: 강남역)" autocomplete="off" aria-label="동네 이름">
+              <button class="pill pill-ink" type="submit">식당 찾기</button>
+            </form>
+            <p id="g-place-hint" class="g-hint">동네를 적고 찾으면 근처 식당이 후보로 올라와요. 마음에 드는 곳을 눌러 투표하세요.</p>
+            <div id="g-place-links" class="place-links" hidden>
+              <a id="g-link-kakao" class="pill pill-line" target="_blank" rel="noopener">카카오맵에서 보기</a>
+              <a id="g-link-naver" class="pill pill-line" target="_blank" rel="noopener">네이버지도에서 보기</a>
+            </div>
+            <div id="g-place-list" class="g-ranking"></div>
+            <form id="g-place-add" class="inline-form">
+              <input id="g-place-name" type="text" maxlength="30" placeholder="식당 이름 직접 넣기" autocomplete="off" aria-label="식당 이름">
+              <button class="pill pill-line" type="submit">넣기</button>
+            </form>
+            <button id="g-place-close" class="pill pill-ink pill-wide" type="button">식당 투표 끝내기</button>
           </div>
         </section>
 
@@ -357,14 +396,20 @@
   <div id="confetti" class="confetti" aria-hidden="true"></div>
   <div id="toast" class="toast" role="status" hidden></div>
 
-  <script src="config.js?v=21"></script>
-  <script src="menus.js?v=21"></script>
-  <script src="photos.js?v=21"></script>
-  <script src="photos-local.js?v=21"></script>
-  <script src="mine.js?v=21"></script>
-  <script src="places.js?v=21"></script>
-  <script src="card.js?v=21"></script>
-  <script src="app.js?v=21"></script>
-  <script type="module" src="group.js?v=21"></script>
+  <script src="config.js?v=22"></script>
+  <script src="menus.js?v=22"></script>
+  <script src="photos.js?v=22"></script>
+  <script src="photos-local.js?v=22"></script>
+  <script src="mine.js?v=22"></script>
+  <script src="places.js?v=22"></script>
+  <script src="card.js?v=22"></script>
+  <script src="app.js?v=22"></script>
+  <script type="module" src="group.js?v=22"></script>
+  <script>
+    // 홈 화면에 추가했을 때 앱처럼 열리도록 서비스 워커를 등록한다 (https 나 localhost 에서만 동작)
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+    }
+  </script>
 </body>
 </html>

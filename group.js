@@ -292,6 +292,7 @@ function render(first) {
   renderMembers();
   renderItems(list);
   pickMarks();
+  renderPlace();
 
   document.querySelectorAll("#g-modes .dim-tab").forEach((b) => {
     b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
@@ -317,6 +318,7 @@ function render(first) {
     clearTimeout(g.settleTimer);
     g.spinning = false;
     $("g-result").hidden = true;
+    renderPlace();
     return;
   }
   if (result.spin === g.lastSpin) return;
@@ -500,6 +502,170 @@ function showResult(result) {
     );
   }
   box.scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "center" });
+  renderPlace();
+}
+
+// ---------- 식당 투표 (메뉴가 정해지면 같은 방에서 식당도 정한다) ----------
+function placePoll() {
+  return (g.room.polls && g.room.polls.place) || {};
+}
+
+function places() {
+  const all = placePoll().items || {};
+  return Object.keys(all)
+    .map((id) => Object.assign({ id }, all[id]))
+    .sort((a, b) => (a.at || 0) - (b.at || 0));
+}
+
+function placeTally() {
+  const votes = placePoll().votes || {};
+  return places().map((it) => {
+    const voters = Object.keys(votes).filter((uid) => votes[uid] && votes[uid][it.id]);
+    return Object.assign({}, it, { voters, count: voters.length });
+  });
+}
+
+// 정해진 메뉴 이름 (식당 검색에는 브랜드 메뉴면 브랜드 이름을 쓴다)
+function winnerMenu() {
+  const r = poll().result;
+  if (!r) return null;
+  const it = r.items[r.pick] || r.items[0];
+  if (!it) return null;
+  const m = MENUS.find((x) => x.name === it.name);
+  return { name: it.name, query: (m && m.brand) || it.name };
+}
+
+function renderPlace() {
+  const box = $("g-place");
+  const w = winnerMenu();
+  const visible = !!w && !$("g-result").hidden;
+  box.hidden = !visible;
+  if (!visible) return;
+  const pp = placePoll();
+  const result = pp.result || null;
+  $("g-place-menu").textContent = w.query === w.name ? w.name : w.name + " · " + w.query;
+  if (!$("g-area").value && load("area")) $("g-area").value = load("area");
+
+  const rbox = $("g-place-result");
+  rbox.hidden = !result;
+  if (result) {
+    $("g-pr-name").textContent = result.name;
+    $("g-pr-addr").textContent = (result.address ? result.address + " · " : "") + (result.tie ? "동점이라 무작위로 정했어요" : "투표 1등이에요") + " (" + nameOf(result.by) + " 님이 마감)";
+    const link = $("g-pr-link");
+    link.hidden = !result.url;
+    if (result.url) link.href = result.url;
+  }
+  $("g-place-form").hidden = !!result;
+  $("g-place-add").hidden = !!result;
+  $("g-place-close").hidden = !!result;
+  $("g-place-hint").hidden = !!result;
+  if (result) $("g-place-links").hidden = true;
+
+  const list = $("g-place-list");
+  list.innerHTML = "";
+  const rows = placeTally();
+  const top = rows.length ? Math.max(...rows.map((r) => r.count)) : 0;
+  const max = Math.max(1, top);
+  rows.forEach((r) => {
+    const mine = r.voters.includes(Store.me);
+    const b = el("button", "g-rank" + (mine ? " mine" : "") + (top > 0 && r.count === top ? " top" : ""));
+    b.type = "button";
+    b.disabled = !!result;
+    const bar = el("span", "g-rank-bar");
+    b.style.setProperty("--w", (r.count / max) * 100 + "%");
+    b.style.setProperty("--tone", sliceColor(rows.indexOf(r), rows.length));
+    const head = el("span", "g-rank-head");
+    head.append(el("span", "g-rank-name", r.name), el("span", "g-rank-count", r.count + "표"));
+    const sub = (r.category ? r.category + " · " : "") + (r.address || "");
+    b.append(bar, head);
+    if (sub) b.append(el("span", "g-rank-who", sub));
+    if (r.voters.length) b.append(el("span", "g-rank-who", "👍 " + r.voters.map(nameOf).join(", ")));
+    b.addEventListener("click", () => {
+      Store.vote(g.code, "place", r.id, !mine).catch(() => toast("투표하지 못했어요"));
+    });
+    const wrap = el("div", "g-place-row");
+    wrap.appendChild(b);
+    if (r.url) {
+      const a = el("a", "g-place-map", "지도");
+      a.href = r.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      wrap.appendChild(a);
+    }
+    if (!result && (r.by === Store.me || g.room.host === Store.me)) {
+      const x = el("button", "g-item-del", "✕");
+      x.type = "button";
+      x.setAttribute("aria-label", r.name + " 빼기");
+      x.addEventListener("click", () => {
+        Store.removeItem(g.code, "place", r.id, placePoll().votes).catch(() => toast("빼지 못했어요"));
+      });
+      wrap.appendChild(x);
+    }
+    list.appendChild(wrap);
+  });
+}
+
+function showPlaceLinks(area, query) {
+  const links = Places.mapLinks(area, query);
+  $("g-link-kakao").href = links.kakao;
+  $("g-link-naver").href = links.naver;
+  $("g-place-links").hidden = false;
+}
+
+async function findPlaceCandidates() {
+  const w = winnerMenu();
+  if (!w || placePoll().result) return;
+  const area = $("g-area").value.trim();
+  if (!area) {
+    toast("동네 이름을 먼저 적어 주세요");
+    $("g-area").focus();
+    return;
+  }
+  save("area", area);
+  const hint = $("g-place-hint");
+  showPlaceLinks(area, w.query);
+  if (!Places.enabled()) {
+    hint.textContent = "지도 앱에서 찾은 식당 이름을 아래에서 직접 넣을 수 있어요.";
+    return;
+  }
+  hint.textContent = "찾는 중이에요...";
+  try {
+    const found = await Places.search(area, w.query);
+    if (!found.length) {
+      hint.textContent = "결과가 없어요. 동네 이름을 바꾸거나 지도 앱에서 찾아 직접 넣어 주세요.";
+      return;
+    }
+    const n = await Store.addPlaces(g.code, found);
+    hint.textContent = n > 0 ? n + "곳을 후보에 올렸어요. 마음에 드는 곳을 눌러 투표하세요." : "이미 올라온 곳이거나 후보가 가득 찼어요 (10곳까지).";
+  } catch (e) {
+    console.error(e);
+    hint.textContent = "식당 목록을 불러오지 못했어요. 지도 앱에서 찾아 직접 넣어 주세요.";
+  }
+}
+
+function addPlaceByName(e) {
+  e.preventDefault();
+  const name = $("g-place-name").value.trim().slice(0, 30);
+  if (!name || placePoll().result) return;
+  Store.addPlaces(g.code, [{ name }])
+    .then((n) => {
+      if (n === 0) toast("이미 있거나 후보가 가득 찼어요");
+      else $("g-place-name").value = "";
+    })
+    .catch(() => toast("넣지 못했어요"));
+}
+
+function closePlaceVote() {
+  if (placePoll().result) return;
+  const rows = placeTally();
+  const top = rows.length ? Math.max(...rows.map((r) => r.count)) : 0;
+  if (top === 0) {
+    toast("아직 아무도 투표하지 않았어요");
+    return;
+  }
+  const winners = rows.filter((r) => r.count === top);
+  const chosen = winners[Math.floor(Math.random() * winners.length)];
+  Store.setPlaceResult(g.code, chosen, winners.length > 1).catch(() => toast("마감하지 못했어요"));
 }
 
 // ---------- 메뉴에서 고르기 (앱의 메뉴 목록을 그대로 쓴다) ----------
@@ -660,7 +826,7 @@ function addItem(name, emoji) {
 
 function addRandom() {
   const have = new Set(items().map((it) => it.name));
-  const pool = MENUS.filter((m) => !have.has(m.name) && !m.drink);
+  const pool = MENUS.filter((m) => !have.has(m.name) && isPickable(m));
   if (!pool.length) return;
   const m = pool[Math.floor(Math.random() * pool.length)];
   addItem(m.name, m.emoji);
@@ -698,13 +864,6 @@ function again() {
   guarded(() => Store.reset(g.code, POLL));
 }
 
-function findPlaces() {
-  const result = poll().result;
-  if (!result || !window.App) return;
-  const it = result.items[result.pick] || result.items[0];
-  window.App.showMenu(it.name, it.emoji);
-}
-
 // ---------- 시작 ----------
 function bind() {
   $("g-create-form").addEventListener("submit", createRoom);
@@ -732,7 +891,10 @@ function bind() {
   $("g-spin").addEventListener("click", spin);
   $("g-close-vote").addEventListener("click", closeVote);
   $("g-r-again").addEventListener("click", again);
-  $("g-r-places").addEventListener("click", findPlaces);
+  $("g-place-form").addEventListener("submit", (e) => { e.preventDefault(); findPlaceCandidates(); });
+  $("g-place-add").addEventListener("submit", addPlaceByName);
+  $("g-place-close").addEventListener("click", closePlaceVote);
+  $("g-pr-again").addEventListener("click", () => { Store.resetPlace(g.code).catch(() => toast("다시 하지 못했어요")); });
   ["g-nick", "g-nick2"].forEach((id) => {
     $(id).addEventListener("change", () => {
       if (looksLikeCode(id)) return;
@@ -758,7 +920,7 @@ async function start() {
   }
 
   try {
-    ({ Store } = await import("./store.js?v=21"));
+    ({ Store } = await import("./store.js?v=22"));
   } catch (e) {
     console.error(e);
     status("서버에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.");
